@@ -160,7 +160,11 @@ export class SpaceCreator {
     return "prompt";
   }
 
-  private async runSetupTask(taskLabel: string, repoRoot: string, repoName: string) {
+  private async runSetupTask(
+    taskLabel: string,
+    repoRoot: string,
+    repoName: string
+  ) {
     const tasksFile = path.join(repoRoot, ".vscode", "tasks.json");
     if (!fs.existsSync(tasksFile)) {
       this.logger.log(
@@ -232,7 +236,11 @@ export class SpaceCreator {
     await this.executeVscodeTask(vscodeTask, repoName, taskLabel);
   }
 
-  private executeVscodeTask(task: vscode.Task, repoName: string, label: string) {
+  private executeVscodeTask(
+    task: vscode.Task,
+    repoName: string,
+    label: string
+  ) {
     return new Promise<void>((resolve, reject) => {
       const disposable = vscode.tasks.onDidEndTaskProcess((event) => {
         if (event.execution.task.name !== task.name) {
@@ -240,9 +248,7 @@ export class SpaceCreator {
         }
         disposable.dispose();
         if (event.exitCode === 0) {
-          this.logger.log(
-            `Setup task completed for ${repoName}: ${label}`
-          );
+          this.logger.log(`Setup task completed for ${repoName}: ${label}`);
           resolve();
         } else {
           reject(
@@ -301,9 +307,8 @@ export class SpaceCreator {
 
   private async installExtensions(stack: StackDef, spaceRoot: string) {
     const ids = new Set(
-      stack.extensions
-        ?.map((id) => id.trim())
-        .filter((id) => id.length > 0) ?? []
+      stack.extensions?.map((id) => id.trim()).filter((id) => id.length > 0) ??
+        []
     );
 
     // also load from host repo .vscode/extensions.json if present
@@ -325,7 +330,9 @@ export class SpaceCreator {
             .forEach((id) => ids.add(id));
         } catch (err: any) {
           this.logger.log(
-            `Failed to read extensions.json from host repo: ${err?.message ?? err}`
+            `Failed to read extensions.json from host repo: ${
+              err?.message ?? err
+            }`
           );
         }
       }
@@ -504,7 +511,7 @@ export class SpaceCreator {
 
     const uri = vscode.Uri.file(workspacePath);
     const choice = await vscode.window.showInformationMessage(
-      "Open the new dev space workspace?",
+      `Open the DevSpace for Stack '${stack.name}'?`,
       { modal: false },
       { title: "Open in Current Window" },
       { title: "Open in New Window" }
@@ -516,14 +523,13 @@ export class SpaceCreator {
     }
 
     // Request explorer focus on next activation (new or reloaded window)
-    await this.context.globalState.update(
-      "devspacesFocusExplorerOnOpen",
-      true
-    );
+    await this.context.globalState.update("devspacesFocusExplorerOnOpen", true);
 
     const forceNewWindow = choice.title === "Open in New Window";
     this.logger.log(
-      `Opening workspace (${forceNewWindow ? "new window" : "current window"})...`
+      `Opening workspace (${
+        forceNewWindow ? "new window" : "current window"
+      })...`
     );
     await vscode.commands.executeCommand(
       "vscode.openFolder",
