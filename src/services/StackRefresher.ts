@@ -5,63 +5,64 @@ import { spawn } from "child_process";
 import { SpacesLogger } from "./SpacesLogger";
 import { StackRefreshOpts as RefreshOpts } from "../types/RefreshOpts";
 
+const DEFAULT_STACKS_PATH_IN_REPO = "stacks";
+
 export class StackRefresher {
   constructor(private readonly logger: SpacesLogger) {}
 
   async refreshStacks(options: RefreshOpts): Promise<void> {
-    const mode = options.mode ?? "sparse";
-    if (mode === "archive") {
-      try {
-        await this.refreshViaArchive(options);
-        return;
-      } catch (err: any) {
-        const msg = String(err);
-        const uploadArchiveMissing = msg.includes("git-upload-archive");
-        this.logger.log(
-          `Archive-based refresh failed, falling back to sparse checkout. Error: ${msg}${
-            uploadArchiveMissing
-              ? " (Server likely does not support git-upload-archive)"
-              : ""
-          }`
-        );
-      }
+    const stacksPath = this.normalizeStacksPath(options.stacksPathInRepo);
+    const mode = options.mode ?? "full";
+    const ref = options.ref?.trim() || "main";
+    const normalized: RefreshOpts = { ...options, ref };
+
+    if (mode === "sparse") {
+      await this.refreshViaSparse(normalized, stacksPath);
+      return;
     }
 
-    await this.refreshViaSparse(options);
+    await this.refreshViaFull(normalized, stacksPath);
   }
 
-  private async refreshViaArchive(options: RefreshOpts) {
+  private async refreshViaFull(options: RefreshOpts, stacksPath: string) {
     const { repoUrl, ref, cacheDir, targetStacksPath } = options;
-    const extractRoot = path.join(cacheDir, "archive-extract");
+    const parentDir = path.dirname(cacheDir);
+
+    await fsp.rm(cacheDir, { recursive: true, force: true });
+    await fsp.mkdir(parentDir, { recursive: true });
 
     this.logger.log(
-      `Attempting archive-based fetch of 'stacks' from ${repoUrl} @ ${ref}`
+      `Cloning full repo from ${repoUrl} @ ${ref || "default branch"} into ${cacheDir}`
     );
 
-    await fsp.rm(extractRoot, { recursive: true, force: true });
-    await fsp.mkdir(extractRoot, { recursive: true });
+    const cloneArgs = ["clone", "--depth=1"];
+    if (ref) {
+      cloneArgs.push("--branch", ref, "--single-branch");
+    }
+    cloneArgs.push(repoUrl, cacheDir);
 
-    await this.runArchive(repoUrl, ref, extractRoot);
+    await this.runGit(cloneArgs, parentDir);
 
-    const sourceStacks = path.join(extractRoot, "stacks");
+    const sourceStacks = path.join(cacheDir, stacksPath);
     if (!fs.existsSync(sourceStacks)) {
       throw new Error(
-        `Archive did not contain a 'stacks' folder (looked in ${sourceStacks})`
+        `Stacks folder not found at ${sourceStacks}. Update metafuryDevSpaces.stacksRepoPath to the correct path within the repo.`
       );
     }
 
     await this.copyStacks(sourceStacks, targetStacksPath);
-    this.logger.log("Stacks refresh complete via archive.");
+    this.logger.log("Stacks refresh complete via full clone.");
   }
 
-  private async refreshViaSparse(options: RefreshOpts) {
+  private async refreshViaSparse(options: RefreshOpts, stacksPath: string) {
     const { repoUrl, ref, cacheDir, targetStacksPath } = options;
+    const parentDir = path.dirname(cacheDir);
 
     await fsp.rm(cacheDir, { recursive: true, force: true });
-    await fsp.mkdir(cacheDir, { recursive: true });
+    await fsp.mkdir(parentDir, { recursive: true });
 
     this.logger.log(
-      `Cloning with partial clone + sparse checkout to ${cacheDir} (ref=${ref})`
+      `Cloning with partial clone + sparse checkout to ${cacheDir} (ref=${ref}, path=${stacksPath})`
     );
 
     await this.runGit(
@@ -75,22 +76,29 @@ export class StackRefresher {
         repoUrl,
         cacheDir,
       ],
-      cacheDir
+      parentDir
     );
 
-    await this.ensureSparseCheckout(cacheDir);
+    await this.ensureSparseCheckout(cacheDir, stacksPath);
     await this.fetchAndCheckout(cacheDir, ref);
     await this.reapplySparse(cacheDir);
 
-    const sourceStacks = path.join(cacheDir, "stacks");
+    const sourceStacks = path.join(cacheDir, stacksPath);
     if (!fs.existsSync(sourceStacks)) {
       throw new Error(
-        `Sparse checkout did not produce a 'stacks' folder at ${sourceStacks}`
+        `Sparse checkout did not produce a stacks folder at ${sourceStacks}. Update metafuryDevSpaces.stacksRepoPath to the correct path within the repo.`
       );
     }
 
     await this.copyStacks(sourceStacks, targetStacksPath);
     this.logger.log("Stacks refresh complete via sparse checkout.");
+  }
+
+  private normalizeStacksPath(stacksPathInRepo?: string): string {
+    const trimmed =
+      stacksPathInRepo?.trim().replace(/^[/\\]+/, "").replace(/[/\\]+$/, "") ??
+      "";
+    return trimmed || DEFAULT_STACKS_PATH_IN_REPO;
   }
 
   private async copyStacks(sourceStacks: string, targetStacksPath: string) {
@@ -102,10 +110,10 @@ export class StackRefresher {
     await fsp.cp(sourceStacks, targetStacksPath, { recursive: true });
   }
 
-  private async ensureSparseCheckout(repoRoot: string) {
+  private async ensureSparseCheckout(repoRoot: string, stacksPath: string) {
     await this.runGit(["config", "core.sparseCheckout", "true"], repoRoot);
     await this.runGit(["sparse-checkout", "init", "--cone"], repoRoot);
-    await this.runGit(["sparse-checkout", "set", "stacks"], repoRoot);
+    await this.runGit(["sparse-checkout", "set", stacksPath], repoRoot);
   }
 
   private async fetchAndCheckout(repoRoot: string, ref: string) {
@@ -120,70 +128,6 @@ export class StackRefresher {
   private async reapplySparse(repoRoot: string) {
     // Reapply patterns to ensure only the sparse paths exist in working tree.
     await this.runGit(["sparse-checkout", "reapply"], repoRoot);
-  }
-
-  private runArchive(
-    repoUrl: string,
-    ref: string,
-    extractRoot: string
-  ): Promise<void> {
-    return new Promise((resolve, reject) => {
-      this.logger.log(
-        `git archive --remote ${repoUrl} ${ref} stacks | tar -xf - -C ${extractRoot}`
-      );
-
-      const archive = spawn(
-        "git",
-        ["archive", "--remote", repoUrl, ref, "stacks"],
-        {
-          shell: process.platform === "win32",
-        }
-      );
-
-      const tar = spawn("tar", ["-xf", "-", "-C", extractRoot], {
-        shell: process.platform === "win32",
-      });
-
-      archive.stdout?.pipe(tar.stdin);
-
-      const errors: string[] = [];
-      archive.stderr?.on("data", (d) => errors.push(d.toString()));
-      tar.stderr?.on("data", (d) => errors.push(d.toString()));
-
-      const fail = (code: number | null, step: "archive" | "tar") => {
-        reject(
-          new Error(
-            `${step} process failed with code ${
-              code ?? "unknown"
-            }: ${errors.join("; ")}`
-          )
-        );
-      };
-
-      archive.on("error", (err) => reject(err));
-      tar.on("error", (err) => reject(err));
-
-      let archiveDone = false;
-      let tarDone = false;
-
-      archive.on("exit", (code) => {
-        archiveDone = true;
-        if (code !== 0) {
-          fail(code, "archive");
-        } else if (tarDone) {
-          resolve();
-        }
-      });
-
-      tar.on("exit", (code) => {
-        tarDone = true;
-        if (code !== 0) {
-          fail(code, "tar");
-        } else if (archiveDone) {
-          resolve();
-        }
-      });
-    });
   }
 
   private runGit(args: string[], cwd: string): Promise<void> {

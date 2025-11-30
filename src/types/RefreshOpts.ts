@@ -1,9 +1,10 @@
-export type StackFetchMode = "archive" | "sparse";
+export type StackFetchMode = "full" | "sparse";
 
 export interface StackRefreshOpts {
   repoUrl: string;
   ref: string;
   cacheDir: string;
   targetStacksPath: string;
+  stacksPathInRepo?: string;
   mode?: StackFetchMode;
 }

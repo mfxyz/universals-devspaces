@@ -10,10 +10,10 @@ import { StackRepo } from "./types/StackRepo";
 
 let sharedLogger: SpacesLogger | null = null;
 
-const DEFAULT_STACKS_REPO_URL =
-  "https://metafury.visualstudio.com/nexus/_git/mf-devspaces";
+const DEFAULT_STACKS_REPO_URL = "";
 const DEFAULT_STACKS_REF = "main";
-const DEFAULT_STACKS_FETCH_MODE = "sparse";
+const DEFAULT_STACKS_FETCH_MODE = "full";
+const DEFAULT_STACKS_PATH_IN_REPO = "stacks";
 
 function buildServices() {
   const logger = new SpacesLogger();
@@ -29,10 +29,58 @@ function getRepoFolderName(repo: StackRepo): string {
   return repo.folder?.trim() || repo.name;
 }
 
+async function refreshStacksFromRepo(
+  context: vscode.ExtensionContext,
+  stackRefresher: StackRefresher,
+  logger: SpacesLogger
+): Promise<string | null> {
+  const config = vscode.workspace.getConfiguration("metafuryDevSpaces");
+  const stacksRepoUrl = (
+    config.get<string>("stacksRepoUrl") || DEFAULT_STACKS_REPO_URL
+  ).trim();
+  const stacksRepoRef =
+    (config.get<string>("stacksRepoRef") || DEFAULT_STACKS_REF).trim() ||
+    DEFAULT_STACKS_REF;
+  const stacksRepoPath =
+    (config.get<string>("stacksRepoPath") || DEFAULT_STACKS_PATH_IN_REPO)
+      .trim() || DEFAULT_STACKS_PATH_IN_REPO;
+  const stacksFetchModeSetting =
+    (config.get<string>("stacksFetchMode") || DEFAULT_STACKS_FETCH_MODE).trim() ||
+    DEFAULT_STACKS_FETCH_MODE;
+  const stacksFetchMode =
+    stacksFetchModeSetting === "sparse" ? "sparse" : "full";
+
+  if (!stacksRepoUrl) {
+    const msg =
+      "No stacks repo URL configured. Set metafuryDevSpaces.stacksRepoUrl.";
+    logger.log(msg);
+    vscode.window.showErrorMessage(msg);
+    return null;
+  }
+
+  const stacksRoot = path.join(context.globalStorageUri.fsPath, "stacks");
+  const cacheDir = path.join(context.globalStorageUri.fsPath, "stacks-cache");
+
+  logger.log(
+    `Refreshing stacks from ${stacksRepoUrl} (${stacksRepoRef}, mode=${stacksFetchMode}, path=${stacksRepoPath}) into ${stacksRoot}`
+  );
+
+  await stackRefresher.refreshStacks({
+    repoUrl: stacksRepoUrl,
+    ref: stacksRepoRef,
+    cacheDir,
+    targetStacksPath: stacksRoot,
+    stacksPathInRepo: stacksRepoPath,
+    mode: stacksFetchMode,
+  });
+
+  return stacksRoot;
+}
+
 export function activate(context: vscode.ExtensionContext) {
   const { logger, stackReader, devSpaceCreator, stackRefresher } =
     buildServices();
-  logger.log("MetaFury DevSpaces extension activated.");
+  logger.log("DevSpaces extension activated.");
 
   const disposable = vscode.commands.registerCommand(
     "metafuryDevSpaces.createDevSpace",
@@ -42,22 +90,23 @@ export function activate(context: vscode.ExtensionContext) {
 
       try {
         const config = vscode.workspace.getConfiguration("metafuryDevSpaces");
-        const configStacksPath = (
-          config.get<string>("stacksPath") || ""
-        ).trim();
         const configDefaultRoot = (
           config.get<string>("defaultRoot") || ""
         ).trim();
 
-        const bundledStacksPath = path.join(context.extensionPath, "stacks");
-        const stacksRoot = configStacksPath || bundledStacksPath;
-
-        logger.log(`Using stacks root: ${stacksRoot}`);
+        const stacksRoot = await refreshStacksFromRepo(
+          context,
+          stackRefresher,
+          logger
+        );
+        if (!stacksRoot) {
+          return;
+        }
 
         const stacks = await stackReader.readStacks(stacksRoot);
         if (stacks.length === 0) {
           const msg =
-            "No stack definitions found. Check metafuryDevSpaces.stacksPath or bundled stacks.";
+            "No stack definitions found in the stacks repository (expected JSON files).";
           logger.log(msg);
           vscode.window.showErrorMessage(msg);
           return;
@@ -119,7 +168,7 @@ export function activate(context: vscode.ExtensionContext) {
         const message = err?.message ?? String(err);
         logger.log(`Top-level error: ${message}`);
         vscode.window.showErrorMessage(
-          `MetaFury DevSpaces error: ${message}. See MetaFury DevSpaces output.`
+          `DevSpaces error: ${message}. See DevSpaces output.`
         );
         console.error(err);
       }
@@ -133,49 +182,23 @@ export function activate(context: vscode.ExtensionContext) {
       logger.log("Command invoked: metafuryDevSpaces.refreshStacks");
 
       try {
-        const config = vscode.workspace.getConfiguration("metafuryDevSpaces");
-        const configStacksPath = (config.get<string>("stacksPath") || "").trim();
-        const stacksRepoUrl =
-          (config.get<string>("stacksRepoUrl") || DEFAULT_STACKS_REPO_URL).trim();
-        const stacksRepoRef =
-          (config.get<string>("stacksRepoRef") || DEFAULT_STACKS_REF).trim() ||
-          DEFAULT_STACKS_REF;
-        const stacksFetchMode =
-          (config.get<string>("stacksFetchMode") || DEFAULT_STACKS_FETCH_MODE).trim() ||
-          DEFAULT_STACKS_FETCH_MODE;
-
-        if (!stacksRepoUrl) {
-          const msg =
-            "No stacks repo URL configured. Set metafuryDevSpaces.stacksRepoUrl.";
-          logger.log(msg);
-          vscode.window.showErrorMessage(msg);
+        const stacksRoot = await refreshStacksFromRepo(
+          context,
+          stackRefresher,
+          logger
+        );
+        if (!stacksRoot) {
           return;
         }
 
-        const bundledStacksPath = path.join(context.extensionPath, "stacks");
-        const stacksRoot = configStacksPath || bundledStacksPath;
-        const cacheDir = path.join(context.globalStorageUri.fsPath, "stacks-cache");
-
-        logger.log(
-          `Refreshing stacks from ${stacksRepoUrl} (${stacksRepoRef}, mode=${stacksFetchMode}) into ${stacksRoot}`
-        );
-
-        await stackRefresher.refreshStacks({
-          repoUrl: stacksRepoUrl,
-          ref: stacksRepoRef,
-          cacheDir,
-          targetStacksPath: stacksRoot,
-          mode: stacksFetchMode === "sparse" ? "sparse" : "archive",
-        });
-
         vscode.window.showInformationMessage(
-          "DevSpaces: Stacks refreshed from Nexus."
+          "DevSpaces: Stacks refreshed from repository."
         );
       } catch (err: any) {
         const message = err?.message ?? String(err);
         logger.log(`Refresh stacks error: ${message}`);
         vscode.window.showErrorMessage(
-          `MetaFury DevSpaces refresh error: ${message}. See MetaFury DevSpaces output.`
+          `DevSpaces refresh error: ${message}. See DevSpaces output.`
         );
         console.error(err);
       }
@@ -222,5 +245,5 @@ export function deactivate() {
   if (!sharedLogger) {
     sharedLogger = new SpacesLogger(false);
   }
-  sharedLogger.log("MetaFury DevSpaces extension deactivated.");
+  sharedLogger.log("DevSpaces extension deactivated.");
 }

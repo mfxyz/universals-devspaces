@@ -1,0 +1,12 @@
+{
+  "name": "example-stack",
+  "description": "Sample multi-repo stack pulled from a git repo",
+  "platform": "generic",
+  "defaultFolder": "example-dev",
+  "rootRepoIndex": 0,
+  "repos": [
+    { "name": "app", "url": "https://github.com/example/app.git", "role": "frontend" },
+    { "name": "api", "url": "https://github.com/example/api.git", "role": "backend" },
+    { "name": "infra", "url": "https://github.com/example/infra.git", "role": "infrastructure" }
+  ]
+}

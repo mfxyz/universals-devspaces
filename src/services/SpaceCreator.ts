@@ -42,13 +42,13 @@ export class SpaceCreator {
         continue;
       }
 
-      this.logger.log(`Preparing to clone: ${repo.name} → ${folderName}`);
+      this.logger.log(`Preparing to clone: ${repo.name} -> ${folderName}`);
       try {
         await this.gitCloner.runClone(repo, target, spaceRoot);
       } catch (err: any) {
         this.logger.log(`Error cloning ${repo.name}: ${err?.message ?? err}`);
         vscode.window.showErrorMessage(
-          `DevSpaces: Failed to clone ${repo.name}. See MetaFury DevSpaces output.`
+          `DevSpaces: Failed to clone ${repo.name}. See DevSpaces output.`
         );
         // carry on to next repo; change to "return" if you want hard fail
       }
@@ -127,7 +127,7 @@ export class SpaceCreator {
 
       const relative = path.relative(hostRoot, repoPath).replace(/\\/g, "/");
       this.logger.log(
-        `Workspace folder entry: ${repo.name} → ${relative || "."}`
+        `Workspace folder entry: ${repo.name} -> ${relative || "."}`
       );
 
       return { path: relative || "." };

@@ -1,8 +1,8 @@
 {
-  "name": "mf-devspaces",
-  "displayName": "META/FURY DevSpaces",
-  "description": "Create and open META/FURY dev spaces from predefined stacks of repos.",
-  "version": "0.0.1",
+  "name": "universals.devspaces",
+  "displayName": "Universals DevSpaces",
+  "description": "Create repeatable multi-repo dev spaces from stack definitions kept in a git repository.",
+  "version": "0.0.2",
   "repository": {
     "url": "https://metafury.visualstudio.com/nexus/_git/mf-devspaces"
   },
@@ -10,6 +10,9 @@
   "engines": {
     "vscode": "^1.90.0"
   },
+  "license": "CCL-1.0",
+  "galleryBanner.color": "#333333",
+  "icon": "devspaces.png",
   "categories": [
     "Other"
   ],
@@ -23,26 +26,21 @@
     "commands": [
       {
         "command": "metafuryDevSpaces.createDevSpace",
-        "title": "META/FURY DevSpaces: Create Space from Stack"
+        "title": "DevSpaces: Create Space from Stack"
       },
       {
         "command": "metafuryDevSpaces.refreshStacks",
-        "title": "META/FURY DevSpaces: Refresh Stacks from Nexus"
+        "title": "DevSpaces: Refresh Stacks from Repo"
       },
       {
         "command": "metafuryDevSpaces.switchStacksBranch",
-        "title": "META/FURY DevSpaces: Switch Stacks Branch"
+        "title": "DevSpaces: Switch Stacks Branch"
       }
     ],
     "configuration": {
       "type": "object",
-      "title": "META/FURY DevSpaces",
+      "title": "Universals DevSpaces",
       "properties": {
-        "metafuryDevSpaces.stacksPath": {
-          "type": "string",
-          "default": "",
-          "description": "Optional absolute path to a folder containing stack JSON files. If empty, bundled stacks in the extension are used."
-        },
         "metafuryDevSpaces.defaultRoot": {
           "type": "string",
           "default": "",
@@ -50,19 +48,27 @@
         },
         "metafuryDevSpaces.stacksRepoUrl": {
           "type": "string",
-          "default": "https://metafury.visualstudio.com/nexus/_git/mf-devspaces",
-          "description": "Git repo URL containing the 'stacks' folder. Required for the refresh command."
+          "default": "",
+          "description": "Git repo URL containing stack definitions. Required."
         },
         "metafuryDevSpaces.stacksRepoRef": {
           "type": "string",
           "default": "main",
           "description": "Branch or ref to fetch when refreshing stacks."
         },
+        "metafuryDevSpaces.stacksRepoPath": {
+          "type": "string",
+          "default": "stacks",
+          "description": "Path within the stacks repo that contains stack JSON files (relative to repo root)."
+        },
         "metafuryDevSpaces.stacksFetchMode": {
           "type": "string",
-          "enum": ["archive", "sparse"],
-          "default": "sparse",
-          "description": "How to fetch stacks from the repo: 'archive' (if supported) or 'sparse' (partial clone + sparse checkout)."
+          "enum": [
+            "full",
+            "sparse"
+          ],
+          "default": "full",
+          "description": "How to fetch stacks from the repo: 'full' clone or 'sparse' checkout limited to metafuryDevSpaces.stacksRepoPath."
         }
       }
     }
