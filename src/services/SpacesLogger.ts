@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 
 export class SpacesLogger {
   private readonly output = vscode.window.createOutputChannel(
-    "META/FURY.DevSpaces"
+    "META/FURY DevSpaces"
   );
   private readonly autoShow: boolean;
 

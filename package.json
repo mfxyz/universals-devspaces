@@ -1,10 +1,10 @@
 {
   "name": "universals.devspaces",
-  "displayName": "Universals DevSpaces",
-  "description": "Create repeatable multi-repo dev spaces from stack definitions kept in a git repository.",
+  "displayName": "META/FURY DevSpaces",
+  "description": "Create repeatable multi-repo dev spaces, from stack definitions in a git repository.",
   "version": "0.0.2",
   "repository": {
-    "url": "https://metafury.visualstudio.com/nexus/_git/mf-devspaces"
+    "url": "https://github.com/mfxyz/universals-devspaces"
   },
   "publisher": "metafury",
   "engines": {

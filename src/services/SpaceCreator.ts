@@ -10,7 +10,8 @@ import { StackDef } from "../types/StackDef";
 export class SpaceCreator {
   constructor(
     private readonly logger: SpacesLogger,
-    private readonly gitCloner: GitCloner
+    private readonly gitCloner: GitCloner,
+    private readonly context: vscode.ExtensionContext
   ) {}
 
   async createDevSpace(stack: StackDef, spaceName: string, root: string) {
@@ -146,9 +147,34 @@ export class SpaceCreator {
     );
 
     this.logger.log(`Workspace file written: ${workspacePath}`);
-    this.logger.log(`Opening workspace...`);
 
     const uri = vscode.Uri.file(workspacePath);
-    await vscode.commands.executeCommand("vscode.openFolder", uri, true);
+    const choice = await vscode.window.showInformationMessage(
+      "Open the new dev space workspace?",
+      { modal: false },
+      { title: "Open in Current Window" },
+      { title: "Open in New Window" }
+    );
+
+    if (!choice) {
+      this.logger.log("User chose not to open the workspace automatically.");
+      return;
+    }
+
+    // Request explorer focus on next activation (new or reloaded window)
+    await this.context.globalState.update(
+      "devspacesFocusExplorerOnOpen",
+      true
+    );
+
+    const forceNewWindow = choice.title === "Open in New Window";
+    this.logger.log(
+      `Opening workspace (${forceNewWindow ? "new window" : "current window"})...`
+    );
+    await vscode.commands.executeCommand(
+      "vscode.openFolder",
+      uri,
+      forceNewWindow
+    );
   }
 }

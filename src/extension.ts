@@ -1,4 +1,5 @@
 import * as path from "path";
+import * as fs from "fs";
 import * as vscode from "vscode";
 import { SpaceCreator } from "./services/SpaceCreator";
 import { GitCloner } from "./services/GitCloner";
@@ -15,51 +16,85 @@ const DEFAULT_STACKS_REF = "main";
 const DEFAULT_STACKS_FETCH_MODE = "full";
 const DEFAULT_STACKS_PATH_IN_REPO = "stacks";
 
-function buildServices() {
+function buildServices(context: vscode.ExtensionContext) {
   const logger = new SpacesLogger();
   sharedLogger = logger;
   const gitCloner = new GitCloner(logger);
   const stackReader = new StackReader(logger);
-  const devSpaceCreator = new SpaceCreator(logger, gitCloner);
+  const devSpaceCreator = new SpaceCreator(logger, gitCloner, context);
   const stackRefresher = new StackRefresher(logger);
   return { logger, stackReader, devSpaceCreator, stackRefresher };
+}
+
+async function ensureStacksRepoUrl(
+  config: vscode.WorkspaceConfiguration,
+  logger: SpacesLogger
+): Promise<string | null> {
+  const existing = (config.get<string>("stacksRepoUrl") || "").trim();
+  if (existing) {
+    return existing;
+  }
+
+  const entered = await vscode.window.showInputBox({
+    prompt: "Enter the Git repository URL that contains your stacks",
+    placeHolder: "https://github.com/your-org/devspaces-stacks.git",
+    ignoreFocusOut: true,
+  });
+
+  if (!entered || !entered.trim()) {
+    const msg =
+      "No stacks repo URL provided. Set metafuryDevSpaces.stacksRepoUrl to continue.";
+    logger.log(msg);
+    vscode.window.showErrorMessage(msg);
+    return null;
+  }
+
+  const url = entered.trim();
+  await config.update("stacksRepoUrl", url, vscode.ConfigurationTarget.Global);
+  logger.log(`Saved stacks repo URL to settings: ${url}`);
+  return url;
 }
 
 function getRepoFolderName(repo: StackRepo): string {
   return repo.folder?.trim() || repo.name;
 }
 
-async function refreshStacksFromRepo(
+async function getStacksRootFromRepo(
   context: vscode.ExtensionContext,
   stackRefresher: StackRefresher,
-  logger: SpacesLogger
+  logger: SpacesLogger,
+  forceRefresh: boolean
 ): Promise<string | null> {
   const config = vscode.workspace.getConfiguration("metafuryDevSpaces");
-  const stacksRepoUrl = (
-    config.get<string>("stacksRepoUrl") || DEFAULT_STACKS_REPO_URL
-  ).trim();
+  const stacksRepoUrl = await ensureStacksRepoUrl(config, logger);
+  if (!stacksRepoUrl) {
+    return null;
+  }
+
   const stacksRepoRef =
     (config.get<string>("stacksRepoRef") || DEFAULT_STACKS_REF).trim() ||
     DEFAULT_STACKS_REF;
   const stacksRepoPath =
-    (config.get<string>("stacksRepoPath") || DEFAULT_STACKS_PATH_IN_REPO)
-      .trim() || DEFAULT_STACKS_PATH_IN_REPO;
+    (
+      config.get<string>("stacksRepoPath") || DEFAULT_STACKS_PATH_IN_REPO
+    ).trim() || DEFAULT_STACKS_PATH_IN_REPO;
   const stacksFetchModeSetting =
-    (config.get<string>("stacksFetchMode") || DEFAULT_STACKS_FETCH_MODE).trim() ||
-    DEFAULT_STACKS_FETCH_MODE;
+    (
+      config.get<string>("stacksFetchMode") || DEFAULT_STACKS_FETCH_MODE
+    ).trim() || DEFAULT_STACKS_FETCH_MODE;
   const stacksFetchMode =
     stacksFetchModeSetting === "sparse" ? "sparse" : "full";
 
-  if (!stacksRepoUrl) {
-    const msg =
-      "No stacks repo URL configured. Set metafuryDevSpaces.stacksRepoUrl.";
-    logger.log(msg);
-    vscode.window.showErrorMessage(msg);
-    return null;
-  }
-
   const stacksRoot = path.join(context.globalStorageUri.fsPath, "stacks");
   const cacheDir = path.join(context.globalStorageUri.fsPath, "stacks-cache");
+
+  const stacksPresent = directoryHasJson(stacksRoot);
+  if (!forceRefresh && stacksPresent) {
+    logger.log(
+      `Using cached stacks from ${stacksRoot}. Run 'DevSpaces: Refresh Stacks from Repo' to update.`
+    );
+    return stacksRoot;
+  }
 
   logger.log(
     `Refreshing stacks from ${stacksRepoUrl} (${stacksRepoRef}, mode=${stacksFetchMode}, path=${stacksRepoPath}) into ${stacksRoot}`
@@ -77,10 +112,24 @@ async function refreshStacksFromRepo(
   return stacksRoot;
 }
 
+function directoryHasJson(dir: string): boolean {
+  if (!fs.existsSync(dir)) {
+    return false;
+  }
+
+  try {
+    const entries = fs.readdirSync(dir);
+    return entries.some((e) => e.toLowerCase().endsWith(".json"));
+  } catch {
+    return false;
+  }
+}
+
 export function activate(context: vscode.ExtensionContext) {
   const { logger, stackReader, devSpaceCreator, stackRefresher } =
-    buildServices();
+    buildServices(context);
   logger.log("DevSpaces extension activated.");
+  void focusExplorerIfRequested(context);
 
   const disposable = vscode.commands.registerCommand(
     "metafuryDevSpaces.createDevSpace",
@@ -94,10 +143,11 @@ export function activate(context: vscode.ExtensionContext) {
           config.get<string>("defaultRoot") || ""
         ).trim();
 
-        const stacksRoot = await refreshStacksFromRepo(
+        const stacksRoot = await getStacksRootFromRepo(
           context,
           stackRefresher,
-          logger
+          logger,
+          false
         );
         if (!stacksRoot) {
           return;
@@ -182,10 +232,11 @@ export function activate(context: vscode.ExtensionContext) {
       logger.log("Command invoked: metafuryDevSpaces.refreshStacks");
 
       try {
-        const stacksRoot = await refreshStacksFromRepo(
+        const stacksRoot = await getStacksRootFromRepo(
           context,
           stackRefresher,
-          logger
+          logger,
+          true
         );
         if (!stacksRoot) {
           return;
@@ -209,9 +260,11 @@ export function activate(context: vscode.ExtensionContext) {
     "metafuryDevSpaces.switchStacksBranch",
     async () => {
       const currentRef =
-        (vscode.workspace
+        vscode.workspace
           .getConfiguration("metafuryDevSpaces")
-          .get<string>("stacksRepoRef") || DEFAULT_STACKS_REF) || DEFAULT_STACKS_REF;
+          .get<string>("stacksRepoRef") ||
+        DEFAULT_STACKS_REF ||
+        DEFAULT_STACKS_REF;
 
       const newRef = await vscode.window.showInputBox({
         value: currentRef,
@@ -239,6 +292,16 @@ export function activate(context: vscode.ExtensionContext) {
     refreshStacksDisposable,
     switchStacksBranchDisposable
   );
+}
+
+async function focusExplorerIfRequested(context: vscode.ExtensionContext) {
+  const shouldFocus = context.globalState.get<boolean>(
+    "devspacesFocusExplorerOnOpen"
+  );
+  if (shouldFocus) {
+    await vscode.commands.executeCommand("workbench.view.explorer");
+    await context.globalState.update("devspacesFocusExplorerOnOpen", false);
+  }
 }
 
 export function deactivate() {

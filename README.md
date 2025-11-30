@@ -8,9 +8,8 @@ Universals DevSpaces removes the friction, inconsistency, and wasted time involv
 - Choose a stack to create a dev space from
 - Pick a dev space name and root folder
 - Clone all repos for that stack as siblings inside the dev space
-- Create `build/` and `tools/` folders
-- Generate a `.code-workspace` file
 - Open the workspace in VS Code
+- Use cached stacks after a refresh until you explicitly refresh again
 
 ## Commands
 
@@ -38,12 +37,13 @@ Universals DevSpaces removes the friction, inconsistency, and wasted time involv
 
 ## Setup (quick start)
 
-1) Put your stack definitions in a git repo using the structure shown in `sample-stacks-repo/` (defaults to a `stacks/` folder with JSON files like `example-stack.json`).  
-2) In VS Code settings, set:
-   - `metafuryDevSpaces.stacksRepoUrl` to your repo URL  
-   - `metafuryDevSpaces.stacksRepoPath` if you store stacks somewhere other than `stacks`  
-   - `metafuryDevSpaces.stacksRepoRef` (optional) to the branch or tag to pull  
-3) Run `DevSpaces: Refresh Stacks from Repo`, then `DevSpaces: Create Space from Stack`.
+1. Put your stack definitions in a git repo using the structure shown in `sample-stacks-repo/` (defaults to a `stacks/` folder with JSON files like `example-stack.json`).
+2. In VS Code settings, set:
+   - `metafuryDevSpaces.stacksRepoUrl` to your repo URL
+   - `metafuryDevSpaces.stacksRepoPath` if you store stacks somewhere other than `stacks`
+   - `metafuryDevSpaces.stacksRepoRef` (optional) to the branch or tag to pull
+3. Run `DevSpaces: Refresh Stacks from Repo`, then `DevSpaces: Create Space from Stack`.
+
 ## Development
 
 ```bash
