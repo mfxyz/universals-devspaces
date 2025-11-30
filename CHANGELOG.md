@@ -4,15 +4,16 @@ To request a feature or report a bug, visit the [GitHub Issues page](https://git
 
 ## 0.0.4 2025.12.01
 
-- revised sample stacks repository structure in documentation
-- ability to specify a folder per-repo in stack def
+- Create additional remotes per-repo in stack def
+- Specify a folder per-repo in stack def
+- Updated sample stacks repo and logging documentation
 
 ## 0.0.3 2025.11.30
 
-- ability to add folders to stack definition
-- updated logo
-- made name consistent across extension, documentation, and marketplace
-- added changelog & tidied documentation
+- Ability to add folders to stack definition
+- Updated logo
+- Made name consistent across extension, documentation, and marketplace
+- Added changelog & tidied documentation
 
 ## 0.0.2 2025.11.30
 

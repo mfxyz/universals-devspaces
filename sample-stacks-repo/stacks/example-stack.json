@@ -6,8 +6,27 @@
   "defaultFolder": "example-dev",
   "rootRepoIndex": 0,
   "repos": [
-    { "name": "app", "url": "https://github.com/example/app.git", "role": "frontend" },
-    { "name": "api", "url": "https://github.com/example/api.git", "role": "backend" },
-    { "name": "infra", "url": "https://github.com/example/infra.git", "role": "infrastructure" }
+    {
+      "name": "app",
+      "url": "https://github.com/example/app.git",
+      "role": "frontend"
+    },
+    {
+      "name": "api",
+      "folder": "services/api",
+      "url": "https://github.com/example/api.git",
+      "role": "backend",
+      "remotes": [
+        {
+          "name": "upstream",
+          "url": "https://github.com/example/api-upstream.git"
+        }
+      ]
+    },
+    {
+      "name": "infra",
+      "url": "https://github.com/example/infra.git",
+      "role": "infrastructure"
+    }
   ]
 }
