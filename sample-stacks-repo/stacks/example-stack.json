@@ -5,11 +5,15 @@
   "folders": ["build", "tools"],
   "defaultFolder": "example-dev",
   "rootRepoIndex": 0,
+  "extensionsMode": "prompt",
+  "extensions": ["bierner.markdown-preview-github-styles"],
   "repos": [
     {
       "name": "app",
       "url": "https://github.com/example/app.git",
-      "role": "frontend"
+      "role": "frontend",
+      "setupTask": "bun: install",
+      "setupMode": "prompt"
     },
     {
       "name": "api",

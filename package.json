@@ -1,22 +1,46 @@
 {
   "name": "universals-devspaces",
   "displayName": "UNIVERSALS.DevSpaces",
-  "description": "Create multi-repo dev spaces, from git-based stack definitions",
-  "version": "0.0.3",
+  "description": "Create multi-repo DevSpaces, from git-based stack defs",
+  "version": "0.0.4",
+  "publisher": "metafury",
+  "author": {
+    "name": "META/FURY",
+    "url": "https://metafury.xyz",
+    "email": "code@metafury.xyz"
+  },
+  "pricing": "Free",
   "repository": {
+    "type": "git",
     "url": "https://github.com/mfxyz/universals-devspaces"
   },
-  "publisher": "metafury",
+  "homepage": "https://github.com/mfxyz/universals-devspaces#readme",
+  "bugs": {
+    "url": "https://github.com/mfxyz/universals-devspaces/issues"
+  },
   "engines": {
     "vscode": "^1.90.0"
   },
-  "license": "CCL-1.0",
-  "galleryBanner.color": "#faf9f8",
-  "icon": "devspaces.png",
   "categories": [
     "Other"
   ],
+  "keywords": [
+    "devspaces",
+    "dev spaces",
+    "multi-repo",
+    "workspace",
+    "universals",
+    "metafury"
+  ],
+  "preview": true,
+  "galleryBanner": {
+    "color": "#faf9f8",
+    "theme": "light"
+  },
+  "icon": "devspaces.png",
+  "markdown": "github",
   "main": "./dist/extension.js",
+  "license": "CCL-1.0",
   "activationEvents": [
     "onCommand:universalsDevSpaces.createDevSpace",
     "onCommand:universalsDevSpaces.refreshStacks",

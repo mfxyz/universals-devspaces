@@ -23,6 +23,12 @@
       "type": "shell",
       "command": "bun run package",
       "problemMatcher": []
+    },
+    {
+      "label": "bun: install",
+      "type": "shell",
+      "command": "bun install",
+      "problemMatcher": []
     }
   ]
 }

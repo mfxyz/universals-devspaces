@@ -8,4 +8,6 @@ export interface StackDef {
   folders?: string[];
   rootRepoIndex?: number;
   repos: StackRepo[];
+  extensions?: string[];
+  extensionsMode?: "auto" | "prompt" | "none";
 }
