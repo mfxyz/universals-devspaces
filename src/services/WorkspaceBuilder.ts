@@ -61,6 +61,27 @@ export class WorkspaceBuilder {
     };
 
     const workspacePath = path.join(hostRoot, `${spaceName}.code-workspace`);
+    const exists = fs.existsSync(workspacePath);
+
+    if (exists) {
+      const choice = await vscode.window.showInformationMessage(
+        `Workspace file already exists (${workspacePath}). What would you like to do?`,
+        { modal: false },
+        { title: "Overwrite" },
+        { title: "Keep existing" }
+      );
+
+      if (!choice || choice.title === "Keep existing") {
+        this.logger.log(
+          `Workspace file kept (existing): ${workspacePath}; skipping regeneration.`
+        );
+        await this.promptToOpenWorkspace(workspacePath, stack.name);
+        return;
+      }
+
+      this.logger.log(`Overwriting existing workspace file: ${workspacePath}`);
+    }
+
     await fsp.writeFile(
       workspacePath,
       JSON.stringify(workspace, null, 2),
@@ -68,10 +89,16 @@ export class WorkspaceBuilder {
     );
 
     this.logger.log(`Workspace file written: ${workspacePath}`);
+    await this.promptToOpenWorkspace(workspacePath, stack.name);
+  }
 
+  private async promptToOpenWorkspace(
+    workspacePath: string,
+    stackName: string
+  ) {
     const uri = vscode.Uri.file(workspacePath);
     const choice = await vscode.window.showInformationMessage(
-      `Open the DevSpace for Stack '${stack.name}'?`,
+      `Open the DevSpace for Stack '${stackName}'?`,
       { modal: false },
       { title: "Open in Current Window" },
       { title: "Open in New Window" }

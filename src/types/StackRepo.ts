@@ -3,7 +3,6 @@ import { StackRemote } from "./StackRemote";
 export interface StackRepo {
   name: string;
   folder?: string;
-  defaultFolder?: string;
   url: string;
   role?: string;
   setupTask?: string;

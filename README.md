@@ -1,3 +1,5 @@
+> UNIVERSALS.DevSpaces is in preview - git it a try, your biggest is us changing the Stack Def, feedback welcome!
+
 # UNIVERSALS.DevSpaces
 
 A VS Code extension that removes friction when assembling x-team multi-repo dev environments.
@@ -45,7 +47,7 @@ Each corresponds to one Stack and will be displayed in the Stack Picker when cre
 - A Stack can include an optional `folders` array to pre-create directories in the dev space root
 - Stacks include _N_ repos, each with a `name` and `url` field which can
   - define additional remotes via `remotes` array
-  - specify a `folder` (or `defaultFolder`) to control where it's cloned relative to DevSpace root
+  - specify a `folder` to control where it's cloned relative to DevSpace root
   - run `setupTask` (matching a VS Code task label in `.vscode/tasks.json`) or `setupCommand` (string or array) to auto-run post-clone
   - control setup prompting with `setupMode: "prompt" | "auto" | "none"` (legacy `promptForSetup` still supported)
   - declare `extensions` and control install prompting via `extensionsMode: "prompt" | "auto" | "none"` (host repo's `.vscode/extensions.json` also honored if present)
