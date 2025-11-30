@@ -1,0 +1,154 @@
+import * as vscode from "vscode";
+import * as fs from "fs";
+import * as fsp from "fs/promises";
+import * as path from "path";
+import { SpacesLogger } from "./SpacesLogger";
+import { GitCloner } from "./GitCloner";
+import { StackRepo } from "../types/StackRepo";
+import { StackDef } from "../types/StackDef";
+
+export class SpaceCreator {
+  constructor(
+    private readonly logger: SpacesLogger,
+    private readonly gitCloner: GitCloner
+  ) {}
+
+  async createDevSpace(stack: StackDef, spaceName: string, root: string) {
+    this.logger.log("");
+    this.logger.log("==========================================");
+    this.logger.log(`Creating Dev Space: ${spaceName}`);
+    this.logger.log(`Root:  ${root}`);
+    this.logger.log(`Stack: ${stack.name}`);
+    this.logger.log("==========================================");
+
+    const spaceRoot = path.join(root, spaceName);
+    await fsp.mkdir(spaceRoot, { recursive: true });
+    this.logger.log(`Created dev space folder: ${spaceRoot}`);
+
+    // clone in array order: first repo will be workspace root
+    await this.cloneRepos(stack.repos, spaceRoot);
+    await this.ensureFolders(spaceRoot, stack, spaceName);
+    await this.generateWorkspaceFile(spaceRoot, stack, spaceName);
+  }
+
+  private async cloneRepos(repos: StackRepo[], spaceRoot: string) {
+    for (const repo of repos) {
+      // for now, folder name == repo.name
+      const folderName = repo.name;
+      const target = path.join(spaceRoot, folderName);
+
+      if (fs.existsSync(target)) {
+        this.logger.log(`Skipping ${repo.name}, already exists at ${target}`);
+        continue;
+      }
+
+      this.logger.log(`Preparing to clone: ${repo.name} → ${folderName}`);
+      try {
+        await this.gitCloner.runClone(repo, target, spaceRoot);
+      } catch (err: any) {
+        this.logger.log(`Error cloning ${repo.name}: ${err?.message ?? err}`);
+        vscode.window.showErrorMessage(
+          `DevSpaces: Failed to clone ${repo.name}. See MetaFury DevSpaces output.`
+        );
+        // carry on to next repo; change to "return" if you want hard fail
+      }
+    }
+  }
+
+  private async ensureFolders(
+    spaceRoot: string,
+    stack: StackDef,
+    spaceName: string
+  ) {
+    const buildRoot = path.join(spaceRoot, "build");
+    const toolsRoot = path.join(spaceRoot, "tools");
+
+    if (!fs.existsSync(buildRoot)) {
+      await fsp.mkdir(buildRoot, { recursive: true });
+      this.logger.log(`Created build folder: ${buildRoot}`);
+    }
+    if (!fs.existsSync(toolsRoot)) {
+      await fsp.mkdir(toolsRoot, { recursive: true });
+      this.logger.log(`Created tools folder: ${toolsRoot}`);
+    }
+
+    if (stack.platform === "dotnet") {
+      const buildScript = path.join(buildRoot, "build-dotnet.ps1");
+      if (!fs.existsSync(buildScript)) {
+        await fsp.writeFile(
+          buildScript,
+          `# Dotnet build script for ${spaceName}\n# TODO: customize\n`,
+          "utf8"
+        );
+        this.logger.log(
+          `Created placeholder dotnet build script: ${buildScript}`
+        );
+      }
+    }
+  }
+
+  private async generateWorkspaceFile(
+    spaceRoot: string,
+    stack: StackDef,
+    spaceName: string
+  ) {
+    if (stack.repos.length === 0) {
+      const msg = `Stack '${stack.name}' has no repos defined.`;
+      this.logger.log(`Error: ${msg}`);
+      vscode.window.showErrorMessage(`DevSpaces: ${msg}`);
+      return;
+    }
+
+    // first repo in the stack is treated as the workspace root
+    const hostRepo = stack.repos[0];
+    const hostFolderName = hostRepo.name;
+    const hostRoot = path.join(spaceRoot, hostFolderName);
+
+    if (!fs.existsSync(hostRoot)) {
+      const msg = `Expected workspace-root repo folder not found: ${hostRoot}`;
+      this.logger.log(`Error: ${msg}`);
+      vscode.window.showErrorMessage(`DevSpaces: ${msg}`);
+      return;
+    }
+
+    this.logger.log(
+      `Workspace root repo: ${hostRepo.name} (folder: ${hostFolderName})`
+    );
+
+    // Build the folders list relative to the host repo
+    const folders = stack.repos.map((repo, index) => {
+      const folderName = repo.name;
+      const repoPath = path.join(spaceRoot, folderName);
+
+      if (index === 0) {
+        // workspace root itself
+        return { path: "." };
+      }
+
+      const relative = path.relative(hostRoot, repoPath).replace(/\\/g, "/");
+      this.logger.log(
+        `Workspace folder entry: ${repo.name} → ${relative || "."}`
+      );
+
+      return { path: relative || "." };
+    });
+
+    const workspace = {
+      folders,
+      settings: {},
+    };
+
+    const workspacePath = path.join(hostRoot, `${spaceName}.code-workspace`);
+    await fsp.writeFile(
+      workspacePath,
+      JSON.stringify(workspace, null, 2),
+      "utf8"
+    );
+
+    this.logger.log(`Workspace file written: ${workspacePath}`);
+    this.logger.log(`Opening workspace...`);
+
+    const uri = vscode.Uri.file(workspacePath);
+    await vscode.commands.executeCommand("vscode.openFolder", uri, true);
+  }
+}

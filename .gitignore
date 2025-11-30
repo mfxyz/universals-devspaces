@@ -1,0 +1,48 @@
+# ───────────────────────────────
+# Node / Bun dependencies
+# ───────────────────────────────
+node_modules/
+
+# ───────────────────────────────
+# Build output
+# ───────────────────────────────
+dist/
+out/
+
+# ───────────────────────────────
+# Logs & diagnostics
+# ───────────────────────────────
+npm-debug.log*
+bun-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ───────────────────────────────
+# VS Code artifacts
+# ───────────────────────────────
+.vscode-test/
+.vscode-insiders/
+.history/
+*.code-workspace
+
+# Let your workspace settings be committed *if* you want.
+# If not, uncomment:
+# .vscode/
+
+# ───────────────────────────────
+# OS-specific noise
+# ───────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ───────────────────────────────
+# Extension packaging
+# ───────────────────────────────
+*.vsix
+
+# ───────────────────────────────
+# TypeScript temp
+# ───────────────────────────────
+*.tsbuildinfo

@@ -1,0 +1,82 @@
+{
+  "name": "mf-devspaces",
+  "displayName": "META/FURY DevSpaces",
+  "description": "Create and open META/FURY dev spaces from predefined stacks of repos.",
+  "version": "0.0.1",
+  "repository": {
+    "url": "https://metafury.visualstudio.com/nexus/_git/mf-devspaces"
+  },
+  "publisher": "metafury",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onCommand:metafuryDevSpaces.createDevSpace",
+    "onCommand:metafuryDevSpaces.refreshStacks",
+    "onCommand:metafuryDevSpaces.switchStacksBranch"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "metafuryDevSpaces.createDevSpace",
+        "title": "META/FURY DevSpaces: Create Space from Stack"
+      },
+      {
+        "command": "metafuryDevSpaces.refreshStacks",
+        "title": "META/FURY DevSpaces: Refresh Stacks from Nexus"
+      },
+      {
+        "command": "metafuryDevSpaces.switchStacksBranch",
+        "title": "META/FURY DevSpaces: Switch Stacks Branch"
+      }
+    ],
+    "configuration": {
+      "type": "object",
+      "title": "META/FURY DevSpaces",
+      "properties": {
+        "metafuryDevSpaces.stacksPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional absolute path to a folder containing stack JSON files. If empty, bundled stacks in the extension are used."
+        },
+        "metafuryDevSpaces.defaultRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Optional default root folder where dev spaces will be created."
+        },
+        "metafuryDevSpaces.stacksRepoUrl": {
+          "type": "string",
+          "default": "https://metafury.visualstudio.com/nexus/_git/mf-devspaces",
+          "description": "Git repo URL containing the 'stacks' folder. Required for the refresh command."
+        },
+        "metafuryDevSpaces.stacksRepoRef": {
+          "type": "string",
+          "default": "main",
+          "description": "Branch or ref to fetch when refreshing stacks."
+        },
+        "metafuryDevSpaces.stacksFetchMode": {
+          "type": "string",
+          "enum": ["archive", "sparse"],
+          "default": "sparse",
+          "description": "How to fetch stacks from the repo: 'archive' (if supported) or 'sparse' (partial clone + sparse checkout)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "bun run compile",
+    "compile": "bunx tsc -p ./",
+    "watch": "bunx tsc -p ./ --watch",
+    "package": "bunx vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.4.0",
+    "vsce": "^2.15.0"
+  }
+}

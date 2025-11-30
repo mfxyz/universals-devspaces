@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "bun: compile",
+      "type": "shell",
+      "command": "bun run compile",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$tsc"
+    },
+    {
+      "label": "bun: watch",
+      "type": "shell",
+      "command": "bun run watch",
+      "isBackground": true,
+      "problemMatcher": "$tsc-watch"
+    },
+    {
+      "label": "bun: package",
+      "type": "shell",
+      "command": "bun run package",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,20 +1,34 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# MetaFury DevSpaces
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+Creates multi repo dev spaces from predefined stacks of repositories.
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+## Features
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+- Choose a stack (for example: Arxane)
+- Pick a dev space name and root folder
+- Clones all repos for that stack as siblings inside the dev space
+- Creates `build/` and `tools/` folders
+- Generates a `.code-workspace` file
+- Opens the workspace in VS Code
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+## Commands
+
+- `MetaFury: Create Dev Space`
+
+## Configuration
+
+- `metafuryDevSpaces.stacksPath`  
+  Optional absolute path to a folder that contains stack JSON definitions.  
+  If empty, the extension uses the built in `stacks` folder.
+
+- `metafuryDevSpaces.defaultRoot`  
+  Optional default root directory where dev spaces will be created.  
+  If empty, you will be prompted to choose a folder.
+
+## Development
+
+```bash
+npm install
+npm run watch
+# Press F5 in VS Code to launch an Extension Development Host
+```
