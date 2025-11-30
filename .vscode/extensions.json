@@ -1,5 +1,3 @@
 {
-  "recommendations": [
-    "bierner.markdown-preview-github-styles" // GitHub Markdown Preview: GitHub-style preview
-  ]
+  "recommendations": ["bierner.markdown-preview-github-styles"]
 }

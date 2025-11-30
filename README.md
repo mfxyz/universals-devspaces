@@ -18,7 +18,7 @@ It's not perfect, but we tried git submodules, monorepos, and custom scripts; th
 - Bundle known remotes with each repo in the stack definition
 - Refresh from the Stacks repo on demand
 
-## Setup (Quick Start)
+## Setup
 
 If your team is already using DevSpaces:
 
@@ -37,26 +37,25 @@ If you're the first in your team to use DevSpaces, you'll also need to create a 
 2. Copy over [`sample-stacks-repo/stacks`](https://github.com/mfxyz/universals-devspaces/tree/main/sample-stacks-repo)
 3. Edit the JSON files to define your own Stacks
 
-## Stack Defs
+### Stack Defs
 
-A Stack Definition is a `json` file that describes a set of git repos to clone for a given DevSpace.
+A Stack Definition is a `json` file in your Stacks repo that describes a set of git repos to clone for a given DevSpace.
 Each corresponds to one Stack and will be displayed in the Stack Picker when creating a new DevSpace.
 
 - A Stack can include an optional `folders` array to pre-create directories in the dev space root
 - Stacks include _N_ repos, each with a `name` and `url` field which can
   - define additional remotes via `remotes` array
-  - specify a `folder` (or `defaultFolder`) to control where's cloned relative to DevSpace root
+  - specify a `folder` (or `defaultFolder`) to control where it's cloned relative to DevSpace root
   - run `setupTask` (matching a VS Code task label in `.vscode/tasks.json`) or `setupCommand` (string or array) to auto-run post-clone
   - control setup prompting with `setupMode: "prompt" | "auto" | "none"` (legacy `promptForSetup` still supported)
-  - declare `extensions` (VS Code extension IDs) and control install prompting via `extensionsMode: "prompt" | "auto" | "none"`
+  - declare `extensions` and control install prompting via `extensionsMode: "prompt" | "auto" | "none"` (host repo's `.vscode/extensions.json` also honored if present)
 
 ## Logging
 
-DevSpaces writes activity to the **UNIVERSALS.DevSpaces** Output Channel.
-You can open it via the `View > Output` menu (or `Ctrl/ Cmd+Shift+U`) and pick **UNIVERSALS.DevSpaces** from the dropdown
-that normally shows `Tasks` or `Git`.
+DevSpaces writes activity to its own Output Channel. Open via the `View > Output` menu (or `Ctrl/ Cmd+Shift+U`)
+then pick **UNIVERSALS.DevSpaces** from the dropdown that normally shows `Tasks` or `Git`.
 
-Errors during clone/ configuration are shown there in detail; the extension also surfaces a toast for critical failures.
+Errors during clone/ configuration are shown there in detail. DevSpaces also surfaces a toast for critical failures.
 
 ## Commands
 

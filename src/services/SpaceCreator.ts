@@ -33,7 +33,7 @@ export class SpaceCreator {
     // clone in array order: first repo will be workspace root
     await this.cloneRepos(stack.repos, spaceRoot);
     await this.ensureFolders(spaceRoot, stack, spaceName);
-    await this.installExtensions(stack);
+    await this.installExtensions(stack, spaceRoot);
     await this.generateWorkspaceFile(spaceRoot, stack, spaceName);
   }
 
@@ -299,13 +299,39 @@ export class SpaceCreator {
     });
   }
 
-  private async installExtensions(stack: StackDef) {
-    const ids =
+  private async installExtensions(stack: StackDef, spaceRoot: string) {
+    const ids = new Set(
       stack.extensions
         ?.map((id) => id.trim())
-        .filter((id) => id.length > 0) ?? [];
+        .filter((id) => id.length > 0) ?? []
+    );
 
-    if (ids.length === 0) {
+    // also load from host repo .vscode/extensions.json if present
+    const hostRepo = stack.repos[0];
+    if (hostRepo) {
+      const hostFolder = getRepoFolderName(hostRepo);
+      const hostRoot = path.join(spaceRoot, hostFolder);
+      const extensionsFile = path.join(hostRoot, ".vscode", "extensions.json");
+      if (fs.existsSync(extensionsFile)) {
+        try {
+          const raw = await fsp.readFile(extensionsFile, "utf8");
+          const parsed = JSON.parse(raw) as {
+            recommendations?: string[];
+            unwantedRecommendations?: string[];
+          };
+          parsed.recommendations
+            ?.map((id) => id.trim())
+            .filter((id) => id.length > 0)
+            .forEach((id) => ids.add(id));
+        } catch (err: any) {
+          this.logger.log(
+            `Failed to read extensions.json from host repo: ${err?.message ?? err}`
+          );
+        }
+      }
+    }
+
+    if (ids.size === 0) {
       return;
     }
 
@@ -315,7 +341,9 @@ export class SpaceCreator {
       return;
     }
 
-    const missing = ids.filter((id) => !vscode.extensions.getExtension(id));
+    const missing = Array.from(ids).filter(
+      (id) => !vscode.extensions.getExtension(id)
+    );
     if (missing.length === 0) {
       this.logger.log("All stack extensions already installed.");
       return;
