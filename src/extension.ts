@@ -43,7 +43,7 @@ async function ensureStacksRepoUrl(
 
   if (!entered || !entered.trim()) {
     const msg =
-      "No stacks repo URL provided. Set metafuryDevSpaces.stacksRepoUrl to continue.";
+      "No stacks repo URL provided. Set universalsDevSpaces.stacksRepoUrl to continue.";
     logger.log(msg);
     vscode.window.showErrorMessage(msg);
     return null;
@@ -65,7 +65,7 @@ async function getStacksRootFromRepo(
   logger: SpacesLogger,
   forceRefresh: boolean
 ): Promise<string | null> {
-  const config = vscode.workspace.getConfiguration("metafuryDevSpaces");
+  const config = vscode.workspace.getConfiguration("universalsDevSpaces");
   const stacksRepoUrl = await ensureStacksRepoUrl(config, logger);
   if (!stacksRepoUrl) {
     return null;
@@ -132,13 +132,13 @@ export function activate(context: vscode.ExtensionContext) {
   void focusExplorerIfRequested(context);
 
   const disposable = vscode.commands.registerCommand(
-    "metafuryDevSpaces.createDevSpace",
+    "universalsDevSpaces.createDevSpace",
     async () => {
       logger.log("");
-      logger.log("Command invoked: metafuryDevSpaces.createDevSpace");
+      logger.log("Command invoked: universalsDevSpaces.createDevSpace");
 
       try {
-        const config = vscode.workspace.getConfiguration("metafuryDevSpaces");
+        const config = vscode.workspace.getConfiguration("universalsDevSpaces");
         const configDefaultRoot = (
           config.get<string>("defaultRoot") || ""
         ).trim();
@@ -226,10 +226,10 @@ export function activate(context: vscode.ExtensionContext) {
   );
 
   const refreshStacksDisposable = vscode.commands.registerCommand(
-    "metafuryDevSpaces.refreshStacks",
+    "universalsDevSpaces.refreshStacks",
     async () => {
       logger.log("");
-      logger.log("Command invoked: metafuryDevSpaces.refreshStacks");
+      logger.log("Command invoked: universalsDevSpaces.refreshStacks");
 
       try {
         const stacksRoot = await getStacksRootFromRepo(
@@ -257,11 +257,11 @@ export function activate(context: vscode.ExtensionContext) {
   );
 
   const switchStacksBranchDisposable = vscode.commands.registerCommand(
-    "metafuryDevSpaces.switchStacksBranch",
+    "universalsDevSpaces.switchStacksBranch",
     async () => {
       const currentRef =
         vscode.workspace
-          .getConfiguration("metafuryDevSpaces")
+          .getConfiguration("universalsDevSpaces")
           .get<string>("stacksRepoRef") ||
         DEFAULT_STACKS_REF ||
         DEFAULT_STACKS_REF;
@@ -278,12 +278,12 @@ export function activate(context: vscode.ExtensionContext) {
       }
 
       await vscode.workspace
-        .getConfiguration("metafuryDevSpaces")
+        .getConfiguration("universalsDevSpaces")
         .update("stacksRepoRef", newRef, vscode.ConfigurationTarget.Global);
 
       logger.log(`Stacks branch updated to '${newRef}'. Triggering refresh...`);
 
-      await vscode.commands.executeCommand("metafuryDevSpaces.refreshStacks");
+      await vscode.commands.executeCommand("universalsDevSpaces.refreshStacks");
     }
   );
 

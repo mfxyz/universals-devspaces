@@ -61,30 +61,48 @@ export class SpaceCreator {
     stack: StackDef,
     spaceName: string
   ) {
-    const buildRoot = path.join(spaceRoot, "build");
-    const toolsRoot = path.join(spaceRoot, "tools");
+    const foldersToCreate =
+      stack.folders?.filter((folder) => folder && folder.trim().length > 0) ??
+      [];
 
-    if (!fs.existsSync(buildRoot)) {
-      await fsp.mkdir(buildRoot, { recursive: true });
-      this.logger.log(`Created build folder: ${buildRoot}`);
+    if (foldersToCreate.length === 0) {
+      this.logger.log("No stack folders configured; skipping folder creation.");
+      return;
     }
-    if (!fs.existsSync(toolsRoot)) {
-      await fsp.mkdir(toolsRoot, { recursive: true });
-      this.logger.log(`Created tools folder: ${toolsRoot}`);
+
+    for (const folderName of foldersToCreate) {
+      const target = path.join(spaceRoot, folderName);
+      if (!fs.existsSync(target)) {
+        await fsp.mkdir(target, { recursive: true });
+        this.logger.log(`Created folder: ${target}`);
+      }
     }
 
     if (stack.platform === "dotnet") {
-      const buildScript = path.join(buildRoot, "build-dotnet.ps1");
-      if (!fs.existsSync(buildScript)) {
-        await fsp.writeFile(
-          buildScript,
-          `# Dotnet build script for ${spaceName}\n# TODO: customize\n`,
-          "utf8"
-        );
+      const buildFolderName = foldersToCreate.find(
+        (folder) => folder.toLowerCase() === "build"
+      );
+      if (!buildFolderName) {
         this.logger.log(
-          `Created placeholder dotnet build script: ${buildScript}`
+          "Stack platform is dotnet but no 'build' folder configured; skipping build script scaffold."
         );
+        return;
       }
+
+      const buildRoot = path.join(spaceRoot, buildFolderName);
+      const buildScript = path.join(buildRoot, "build-dotnet.ps1");
+      if (fs.existsSync(buildScript)) {
+        return;
+      }
+
+      await fsp.writeFile(
+        buildScript,
+        `# Dotnet build script for ${spaceName}\n# TODO: customize\n`,
+        "utf8"
+      );
+      this.logger.log(
+        `Created placeholder dotnet build script: ${buildScript}`
+      );
     }
   }
 

@@ -4,8 +4,10 @@ To request a feature or report a bug, visit the [GitHub Issues page](https://git
 
 ## 0.0.3
 
-- added changelog file
-- tidied documentation
+- ability to add folders to stack definition
+- updated logo
+- made name consistent across extension, documentation, and marketplace
+- added changelog & tidied documentation
 
 ## 0.0.2 2025.11.30
 

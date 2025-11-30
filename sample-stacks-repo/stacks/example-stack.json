@@ -2,6 +2,7 @@
   "name": "example-stack",
   "description": "Sample multi-repo stack pulled from a git repo",
   "platform": "generic",
+  "folders": ["build", "tools"],
   "defaultFolder": "example-dev",
   "rootRepoIndex": 0,
   "repos": [

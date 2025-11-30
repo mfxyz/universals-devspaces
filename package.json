@@ -1,7 +1,7 @@
 {
   "name": "universals-devspaces",
-  "displayName": "META/FURY DevSpaces",
-  "description": "Create repeatable multi-repo dev spaces, from stack definitions in a git repository.",
+  "displayName": "UNIVERSALS.DevSpaces",
+  "description": "Create multi-repo dev spaces, from git-based stack definitions",
   "version": "0.0.3",
   "repository": {
     "url": "https://github.com/mfxyz/universals-devspaces"
@@ -11,64 +11,64 @@
     "vscode": "^1.90.0"
   },
   "license": "CCL-1.0",
-  "galleryBanner.color": "#333333",
+  "galleryBanner.color": "#faf9f8",
   "icon": "devspaces.png",
   "categories": [
     "Other"
   ],
   "main": "./dist/extension.js",
   "activationEvents": [
-    "onCommand:metafuryDevSpaces.createDevSpace",
-    "onCommand:metafuryDevSpaces.refreshStacks",
-    "onCommand:metafuryDevSpaces.switchStacksBranch"
+    "onCommand:universalsDevSpaces.createDevSpace",
+    "onCommand:universalsDevSpaces.refreshStacks",
+    "onCommand:universalsDevSpaces.switchStacksBranch"
   ],
   "contributes": {
     "commands": [
       {
-        "command": "metafuryDevSpaces.createDevSpace",
-        "title": "DevSpaces: Create Space from Stack"
+        "command": "universalsDevSpaces.createDevSpace",
+        "title": "UNIVERSALS.DevSpaces: Create Space from Stack"
       },
       {
-        "command": "metafuryDevSpaces.refreshStacks",
-        "title": "DevSpaces: Refresh Stacks from Repo"
+        "command": "universalsDevSpaces.refreshStacks",
+        "title": "UNIVERSALS.DevSpaces: Refresh Stacks from Repo"
       },
       {
-        "command": "metafuryDevSpaces.switchStacksBranch",
-        "title": "DevSpaces: Switch Stacks Branch"
+        "command": "universalsDevSpaces.switchStacksBranch",
+        "title": "UNIVERSALS.DevSpaces: Switch Stacks Repo Branch"
       }
     ],
     "configuration": {
       "type": "object",
-      "title": "Universals DevSpaces",
+      "title": "UNIVERSALS.DevSpaces",
       "properties": {
-        "metafuryDevSpaces.defaultRoot": {
+        "universalsDevSpaces.defaultRoot": {
           "type": "string",
           "default": "",
           "description": "Optional default root folder where dev spaces will be created."
         },
-        "metafuryDevSpaces.stacksRepoUrl": {
+        "universalsDevSpaces.stacksRepoUrl": {
           "type": "string",
           "default": "",
           "description": "Git repo URL containing stack definitions. Required."
         },
-        "metafuryDevSpaces.stacksRepoRef": {
+        "universalsDevSpaces.stacksRepoRef": {
           "type": "string",
           "default": "main",
           "description": "Branch or ref to fetch when refreshing stacks."
         },
-        "metafuryDevSpaces.stacksRepoPath": {
+        "universalsDevSpaces.stacksRepoPath": {
           "type": "string",
           "default": "stacks",
           "description": "Path within the stacks repo that contains stack JSON files (relative to repo root)."
         },
-        "metafuryDevSpaces.stacksFetchMode": {
+        "universalsDevSpaces.stacksFetchMode": {
           "type": "string",
           "enum": [
             "full",
             "sparse"
           ],
           "default": "full",
-          "description": "How to fetch stacks from the repo: 'full' clone or 'sparse' checkout limited to metafuryDevSpaces.stacksRepoPath."
+          "description": "How to fetch stacks from the repo: 'full' clone or 'sparse' checkout limited to universalsDevSpaces.stacksRepoPath."
         }
       }
     }

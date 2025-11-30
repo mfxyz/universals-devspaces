@@ -5,6 +5,7 @@ export interface StackDef {
   description?: string;
   platform?: string;
   defaultFolder?: string;
+  folders?: string[];
   rootRepoIndex?: number;
   repos: StackRepo[];
 }

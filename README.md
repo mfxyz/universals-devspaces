@@ -1,55 +1,77 @@
-# META/FURY Universals.DevSpaces
+# UNIVERSALS.DevSpaces
 
-DevSpaces is a VS Code Extension that removes friction, inconsistency, and wasted time when working with multi-repo dev environments.
+DevSpaces is a VS Code extension that removes friction when assembling multi-repo dev environments.
+It provides a predictable, repeatable way to open and work on complex **stacks** without manual setup or guesswork.
 
-It enables stack definitions to be pulled from a git repository so teams can share curated setups
+It's not perfect, but we tried git submodules, monorepos, and custom scripts; they all hurt more.
 
 ## Features
 
-- Fetch stack definitions from a git repository (full clone by default, sparse checkout available)
+- Fetch stack definitions from a git repo
 - Choose a stack to create a dev space from
-- Pick a dev space name and root folder
+- Pick a name and root folder
 - Clone all repos for that stack as siblings inside the dev space
-- Open the workspace in VS Code
-- Use cached stacks after a refresh until you explicitly refresh again
+- Open the workspace in the current or new window
+- Refresh stacks from the repo on demand
+
+## Setup (Quick Start)
+
+If your team is already using DevSpaces:
+
+1. Install [UNIVERSALS.DevSpaces](https://marketplace.visualstudio.com/items?itemName=metafury.universals-devspaces) from the VS Code Marketplace
+2. Press `F1` to open the command palette, then `UNIVERSALS.DevSpaces: Create Space from Stack`
+3. Provide your Stacks git URL when prompted
+4. Choose a Stack, name your DevSpace, and pick a root folder to create the DevSpace in
+5. Wait for the repos to clone, and you'll be prompted to open the new workspace
+6. Dev happy!
+
+## Stacks Repo
+
+If you're the first in your team to use DevSpaces, you first need to create your own Stacks repo:
+
+1. Create a new git repository somewhere accessible to your team (GitHub, Azure DevOps, etc)
+2. Copy over [`sample-stacks-repo/stacks`](https://github.com/mfxyz/universals.devspaces)
+3. Edit the JSON files to define your own Stacks, see [Stack Definition](#stack-definition)
+
+A Stack can include an optional `folders` array to pre-create directories in the dev space root.
 
 ## Commands
 
-- `DevSpaces: Create Space from Stack`
-- `DevSpaces: Refresh Stacks from Repo`
-- `DevSpaces: Switch Stacks Branch`
+- `UNIVERSALS.DevSpaces: Create Space from Stack`
+  Choose a stack, name your dev space, and pick a root folder to create the dev space in.
+
+- `UNIVERSALS.DevSpaces: Refresh Stacks from Repo`
+  Manually refresh the list of stacks from the configured git repo.
+
+- `UNIVERSALS.DevSpaces: Switch Stacks Branch`
+  Change the branch or ref used to fetch stacks.
 
 ## Configuration
 
-- `metafuryDevSpaces.stacksRepoUrl`  
-  **Required.** Git repository URL that contains stack JSON files.
+Most are auto-set on first use/ updated via commands:
 
-- `metafuryDevSpaces.stacksRepoRef`  
-  Branch or ref to fetch when refreshing stacks. Defaults to `main`.
+- `universalsDevSpaces.stacksRepoUrl`  
+  **Required.** Git repository URL that contains Stack JSON files.
 
-- `metafuryDevSpaces.stacksRepoPath`  
-  Path inside the repo that contains stack JSON files. Defaults to `stacks`.
+- `universalsDevSpaces.stacksRepoRef`  
+  Branch or ref to fetch when refreshing stacks, defaults to `main`
 
-- `metafuryDevSpaces.stacksFetchMode`  
-  `full` (default) clones the whole repo.  
-  `sparse` clones only the configured `stacksRepoPath`.
+- `universalsDevSpaces.stacksRepoPath`  
+  Path inside the repo that contains stack JSON files, defaults to `stacks`
 
-- `metafuryDevSpaces.defaultRoot`  
-  Optional default root directory where dev spaces will be created. If empty, you will be prompted to choose a folder.
-
-## Setup (quick start)
-
-1. Put your stack definitions in a git repo using the structure shown in `sample-stacks-repo/` (defaults to a `stacks/` folder with JSON files like `example-stack.json`).
-2. In VS Code settings, set:
-   - `metafuryDevSpaces.stacksRepoUrl` to your repo URL
-   - `metafuryDevSpaces.stacksRepoPath` if you store stacks somewhere other than `stacks`
-   - `metafuryDevSpaces.stacksRepoRef` (optional) to the branch or tag to pull
-3. Run `DevSpaces: Refresh Stacks from Repo`, then `DevSpaces: Create Space from Stack`.
+- `universalsDevSpaces.defaultRoot`  
+  Default root directory where dev spaces will be created
 
 ## Development
 
+UNIVERSALS.DevSpaces is built using [Bun](https://bun.sh/). To set up a dev environment:
+
 ```bash
-npm install
-npm run watch
+bun install
 # Press F5 in VS Code to launch an Extension Development Host
+bun compile
 ```
+
+## License
+
+CCL-1.0 License, see [https://ccl.fyi/license](https://ccl.fyi/license) for details.

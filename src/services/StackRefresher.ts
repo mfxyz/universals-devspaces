@@ -46,7 +46,7 @@ export class StackRefresher {
     const sourceStacks = path.join(cacheDir, stacksPath);
     if (!fs.existsSync(sourceStacks)) {
       throw new Error(
-        `Stacks folder not found at ${sourceStacks}. Update metafuryDevSpaces.stacksRepoPath to the correct path within the repo.`
+        `Stacks folder not found at ${sourceStacks}. Update universalsDevSpaces.stacksRepoPath to the correct path within the repo.`
       );
     }
 
@@ -86,7 +86,7 @@ export class StackRefresher {
     const sourceStacks = path.join(cacheDir, stacksPath);
     if (!fs.existsSync(sourceStacks)) {
       throw new Error(
-        `Sparse checkout did not produce a stacks folder at ${sourceStacks}. Update metafuryDevSpaces.stacksRepoPath to the correct path within the repo.`
+        `Sparse checkout did not produce a stacks folder at ${sourceStacks}. Update universalsDevSpaces.stacksRepoPath to the correct path within the repo.`
       );
     }
 
