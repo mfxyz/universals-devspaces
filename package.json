@@ -2,7 +2,7 @@
   "name": "universals-devspaces",
   "displayName": "META/FURY DevSpaces",
   "description": "Create repeatable multi-repo dev spaces, from stack definitions in a git repository.",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "repository": {
     "url": "https://github.com/mfxyz/universals-devspaces"
   },

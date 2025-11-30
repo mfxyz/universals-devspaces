@@ -1,6 +1,8 @@
-# Universals DevSpaces VS Code Extension
+# META/FURY Universals.DevSpaces
 
-Universals DevSpaces removes the friction, inconsistency, and wasted time involved in assembling multi-repo dev environments. Stack definitions are always pulled from a git repository so teams can share curated setups without bundling files into the extension.
+DevSpaces is a VS Code Extension that removes friction, inconsistency, and wasted time when working with multi-repo dev environments.
+
+It enables stack definitions to be pulled from a git repository so teams can share curated setups
 
 ## Features
 
