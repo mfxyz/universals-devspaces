@@ -1,7 +1,7 @@
 # UNIVERSALS.DevSpaces
 
 DevSpaces is a VS Code extension that removes friction when assembling multi-repo dev environments.
-It provides a predictable, repeatable way to open and work on complex **stacks** without manual setup or guesswork.
+It provides a predictable, repeatable way to open and work on complex **Stacks** without manual setup or guesswork.
 
 It's not perfect, but we tried git submodules, monorepos, and custom scripts; they all hurt more.
 
@@ -30,10 +30,11 @@ If your team is already using DevSpaces:
 If you're the first in your team to use DevSpaces, you first need to create your own Stacks repo:
 
 1. Create a new git repository somewhere accessible to your team (GitHub, Azure DevOps, etc)
-2. Copy over [`sample-stacks-repo/stacks`](https://github.com/mfxyz/universals.devspaces)
-3. Edit the JSON files to define your own Stacks, see [Stack Definition](#stack-definition)
+2. Copy over [`sample-stacks-repo/stacks`](https://github.com/mfxyz/universals-devspaces/tree/main/sample-stacks-repo)
+3. Edit the JSON files to define your own Stacks
 
 A Stack can include an optional `folders` array to pre-create directories in the dev space root.
+Each repo entry also supports a `folder` field to control where it is cloned relative to the dev space root (e.g. `"folder": "platform/api"`).
 
 ## Commands
 
@@ -48,7 +49,7 @@ A Stack can include an optional `folders` array to pre-create directories in the
 
 ## Configuration
 
-Most are auto-set on first use/ updated via commands:
+Most are auto-set on first use/ updated via the above commands:
 
 - `universalsDevSpaces.stacksRepoUrl`  
   **Required.** Git repository URL that contains Stack JSON files.
@@ -62,6 +63,10 @@ Most are auto-set on first use/ updated via commands:
 - `universalsDevSpaces.defaultRoot`  
   Default root directory where dev spaces will be created
 
+## Known Issues
+
+Access control for private repos is assumed.
+
 ## Development
 
 UNIVERSALS.DevSpaces is built using [Bun](https://bun.sh/). To set up a dev environment:
@@ -74,4 +79,6 @@ bun compile
 
 ## License
 
-CCL-1.0 License, see [https://ccl.fyi/license](https://ccl.fyi/license) for details.
+It is licensed under theCCL-1.0 License, see [https://ccl.fyi/license](https://ccl.fyi/license) for details.
+
+DevSpaces is part of the UNIVERSALS [META/FURY](https://metafury.xyz) Venture.

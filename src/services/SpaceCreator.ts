@@ -7,6 +7,9 @@ import { GitCloner } from "./GitCloner";
 import { StackRepo } from "../types/StackRepo";
 import { StackDef } from "../types/StackDef";
 
+const getRepoFolderName = (repo: StackRepo): string =>
+  repo.folder?.trim() || repo.name;
+
 export class SpaceCreator {
   constructor(
     private readonly logger: SpacesLogger,
@@ -34,13 +37,17 @@ export class SpaceCreator {
 
   private async cloneRepos(repos: StackRepo[], spaceRoot: string) {
     for (const repo of repos) {
-      // for now, folder name == repo.name
-      const folderName = repo.name;
+      const folderName = getRepoFolderName(repo);
       const target = path.join(spaceRoot, folderName);
 
       if (fs.existsSync(target)) {
         this.logger.log(`Skipping ${repo.name}, already exists at ${target}`);
         continue;
+      }
+
+      const targetParent = path.dirname(target);
+      if (!fs.existsSync(targetParent)) {
+        await fsp.mkdir(targetParent, { recursive: true });
       }
 
       this.logger.log(`Preparing to clone: ${repo.name} -> ${folderName}`);
@@ -120,7 +127,7 @@ export class SpaceCreator {
 
     // first repo in the stack is treated as the workspace root
     const hostRepo = stack.repos[0];
-    const hostFolderName = hostRepo.name;
+    const hostFolderName = getRepoFolderName(hostRepo);
     const hostRoot = path.join(spaceRoot, hostFolderName);
 
     if (!fs.existsSync(hostRoot)) {
@@ -136,7 +143,7 @@ export class SpaceCreator {
 
     // Build the folders list relative to the host repo
     const folders = stack.repos.map((repo, index) => {
-      const folderName = repo.name;
+      const folderName = getRepoFolderName(repo);
       const repoPath = path.join(spaceRoot, folderName);
 
       if (index === 0) {

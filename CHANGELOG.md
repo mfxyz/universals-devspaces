@@ -1,8 +1,13 @@
-## META/FURY Universals.DevSpaces Changelog
+## Universals.DevSpaces Changelog
 
 To request a feature or report a bug, visit the [GitHub Issues page](https://github.com/mfxyz/universals-devspaces/issues).
 
-## 0.0.3
+## 0.0.4 2025.12.01
+
+- revised sample stacks repository structure in documentation
+- ability to specify a folder per-repo in stack def
+
+## 0.0.3 2025.11.30
 
 - ability to add folders to stack definition
 - updated logo
