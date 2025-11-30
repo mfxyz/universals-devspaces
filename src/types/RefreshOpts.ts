@@ -1,4 +1,4 @@
-export type StackFetchMode = "full" | "sparse";
+import { StackFetchMode } from "../types/StackFetchMode";
 
 export interface StackRefreshOpts {
   repoUrl: string;

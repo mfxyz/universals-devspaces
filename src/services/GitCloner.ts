@@ -1,11 +1,14 @@
 import * as fs from "fs";
 import * as path from "path";
-import { spawn } from "child_process";
 import { SpacesLogger } from "./SpacesLogger";
 import { StackRepo } from "../types/StackRepo";
+import { GitRunner } from "./GitRunner";
 
 export class GitCloner {
-  constructor(private readonly logger: SpacesLogger) {}
+  constructor(
+    private readonly logger: SpacesLogger,
+    private readonly gitRunner: GitRunner
+  ) {}
 
   async runClone(repo: StackRepo, targetDir: string, cwd: string) {
     await this.cloneRepository(repo, targetDir, cwd);
@@ -17,11 +20,10 @@ export class GitCloner {
     targetDir: string,
     cwd: string
   ): Promise<void> {
-    return this.runGitCommand(
+    return this.gitRunner.run(
       ["clone", repo.url, targetDir],
       cwd,
-      `git clone ${repo.url} ${targetDir}`,
-      repo.name
+      `clone ${repo.name}`
     );
   }
 
@@ -45,11 +47,10 @@ export class GitCloner {
 
     for (const remote of remotes) {
       try {
-        await this.runGitCommand(
+        await this.gitRunner.run(
           ["remote", "add", remote.name, remote.url],
           repoRoot,
-          `git remote add ${remote.name} ${remote.url}`,
-          repo.name
+          `remote add ${repo.name}`
         );
       } catch (err: any) {
         this.logger.log(
@@ -59,45 +60,5 @@ export class GitCloner {
         );
       }
     }
-  }
-
-  private runGitCommand(
-    args: string[],
-    cwd: string,
-    commandLog: string,
-    repoName: string
-  ): Promise<void> {
-    return new Promise((resolve, reject) => {
-      this.logger.log(`Running: ${commandLog}`);
-
-      const child = spawn("git", args, {
-        cwd,
-        shell: process.platform === "win32",
-      });
-
-      child.stdout?.on("data", (data) =>
-        this.logger.log(data.toString().trimEnd())
-      );
-      child.stderr?.on("data", (data) =>
-        this.logger.log(data.toString().trimEnd())
-      );
-
-      child.on("exit", (code) => {
-        if (code === 0) {
-          this.logger.log(
-            `${args[0]} completed for ${repoName}: git ${args.join(" ")}`
-          );
-          resolve();
-        } else {
-          this.logger.log(`git ${args[0]} failed for ${repoName} (exit ${code})`);
-          reject(new Error(`git ${args[0]} failed: exit ${code}`));
-        }
-      });
-
-      child.on("error", (err) => {
-        this.logger.log(`git ${args[0]} error for ${repoName}: ${err}`);
-        reject(err);
-      });
-    });
   }
 }

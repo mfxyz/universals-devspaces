@@ -1,7 +1,4 @@
-export interface StackRemote {
-  name: string;
-  url: string;
-}
+import { StackRemote } from "./StackRemote";
 
 export interface StackRepo {
   name: string;

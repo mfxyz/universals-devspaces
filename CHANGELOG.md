@@ -4,9 +4,12 @@ To request a feature or report a bug, visit the [GitHub Issues page](https://git
 
 ## 0.0.4 2025.12.01
 
-- Create additional remotes per-repo in stack def
+- Create additional remotes per-repo
+- Auto-run post-clone setup tasks/commands per-repo
+- Control prompting for setup and extension installs per-rep
 - Specify a folder per-repo in stack def
 - Updated sample stacks repo and logging documentation
+- Significant refactor of command registration and service construction
 
 ## 0.0.3 2025.11.30
 

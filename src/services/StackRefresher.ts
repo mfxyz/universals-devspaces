@@ -1,14 +1,17 @@
 import * as fs from "fs";
 import * as fsp from "fs/promises";
 import * as path from "path";
-import { spawn } from "child_process";
 import { SpacesLogger } from "./SpacesLogger";
 import { StackRefreshOpts as RefreshOpts } from "../types/RefreshOpts";
+import { GitRunner } from "./GitRunner";
 
 const DEFAULT_STACKS_PATH_IN_REPO = "stacks";
 
 export class StackRefresher {
-  constructor(private readonly logger: SpacesLogger) {}
+  constructor(
+    private readonly logger: SpacesLogger,
+    private readonly gitRunner: GitRunner
+  ) {}
 
   async refreshStacks(options: RefreshOpts): Promise<void> {
     const stacksPath = this.normalizeStacksPath(options.stacksPathInRepo);
@@ -41,7 +44,7 @@ export class StackRefresher {
     }
     cloneArgs.push(repoUrl, cacheDir);
 
-    await this.runGit(cloneArgs, parentDir);
+    await this.gitRunner.run(cloneArgs, parentDir, "stacks:clone");
 
     const sourceStacks = path.join(cacheDir, stacksPath);
     if (!fs.existsSync(sourceStacks)) {
@@ -65,7 +68,7 @@ export class StackRefresher {
       `Cloning with partial clone + sparse checkout to ${cacheDir} (ref=${ref}, path=${stacksPath})`
     );
 
-    await this.runGit(
+    await this.gitRunner.run(
       [
         "clone",
         "--filter=blob:none",
@@ -76,7 +79,8 @@ export class StackRefresher {
         repoUrl,
         cacheDir,
       ],
-      parentDir
+      parentDir,
+      "stacks:clone"
     );
 
     await this.ensureSparseCheckout(cacheDir, stacksPath);
@@ -111,50 +115,43 @@ export class StackRefresher {
   }
 
   private async ensureSparseCheckout(repoRoot: string, stacksPath: string) {
-    await this.runGit(["config", "core.sparseCheckout", "true"], repoRoot);
-    await this.runGit(["sparse-checkout", "init", "--cone"], repoRoot);
-    await this.runGit(["sparse-checkout", "set", stacksPath], repoRoot);
+    await this.gitRunner.run(
+      ["config", "core.sparseCheckout", "true"],
+      repoRoot,
+      "stacks:sparse"
+    );
+    await this.gitRunner.run(
+      ["sparse-checkout", "init", "--cone"],
+      repoRoot,
+      "stacks:sparse"
+    );
+    await this.gitRunner.run(
+      ["sparse-checkout", "set", stacksPath],
+      repoRoot,
+      "stacks:sparse"
+    );
   }
 
   private async fetchAndCheckout(repoRoot: string, ref: string) {
     this.logger.log(`Fetching ${ref} from origin with depth=1`);
-    await this.runGit(
+    await this.gitRunner.run(
       ["fetch", "--filter=blob:none", "--depth=1", "origin", ref],
-      repoRoot
+      repoRoot,
+      "stacks:fetch"
     );
-    await this.runGit(["checkout", "-B", ref, `origin/${ref}`], repoRoot);
+    await this.gitRunner.run(
+      ["checkout", "-B", ref, `origin/${ref}`],
+      repoRoot,
+      "stacks:checkout"
+    );
   }
 
   private async reapplySparse(repoRoot: string) {
     // Reapply patterns to ensure only the sparse paths exist in working tree.
-    await this.runGit(["sparse-checkout", "reapply"], repoRoot);
-  }
-
-  private runGit(args: string[], cwd: string): Promise<void> {
-    return new Promise((resolve, reject) => {
-      this.logger.log(`git ${args.join(" ")}`);
-
-      const child = spawn("git", args, {
-        cwd,
-        shell: process.platform === "win32",
-      });
-
-      child.stdout?.on("data", (data) =>
-        this.logger.log(data.toString().trimEnd())
-      );
-      child.stderr?.on("data", (data) =>
-        this.logger.log(data.toString().trimEnd())
-      );
-
-      child.on("exit", (code) => {
-        if (code === 0) {
-          resolve();
-        } else {
-          reject(new Error(`git ${args.join(" ")} failed with exit ${code}`));
-        }
-      });
-
-      child.on("error", (err) => reject(err));
-    });
+    await this.gitRunner.run(
+      ["sparse-checkout", "reapply"],
+      repoRoot,
+      "stacks:sparse"
+    );
   }
 }

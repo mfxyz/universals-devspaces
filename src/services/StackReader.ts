@@ -28,15 +28,15 @@ export class StackReader {
         const stack = JSON.parse(content) as StackDef;
         if (stack.name && Array.isArray(stack.repos)) {
           stacks.push(stack);
-          this.logger.log(`Loaded stack: ${stack.name} from ${full}`);
+          this.logger.log(`Loaded Stack: ${stack.name} from ${full}`);
         } else {
           this.logger.log(
-            `Skipping invalid stack file (missing name/repos): ${full}`
+            `Skipping invalid Stack Def (missing name/repos): ${full}`
           );
         }
       } catch (err) {
-        this.logger.log(`Failed to read stack file ${full}: ${err}`);
-        console.error(`Failed to read stack file ${full}`, err);
+        this.logger.log(`Failed to read Stack Def ${full}: ${err}`);
+        console.error(`Failed to read Stack Def ${full}`, err);
       }
     }
 

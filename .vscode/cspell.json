@@ -1,7 +1,13 @@
 {
   "version": "0.2",
   "language": "en",
-  "words": ["bunx", "devspaces", "metafury", "radaxum"],
+  "words": [
+    "bunx",
+    "devspaces",
+    "metafury",
+    "radaxum",
+    "Scaffolder"
+  ],
   "ignorePaths": [
     "node_modules",
     "**/node_modules",
