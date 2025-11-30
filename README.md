@@ -41,7 +41,7 @@ Each file corresponds to one Stack and will be displayed in the stack picker whe
 
 - A Stack can include an optional `folders` array to pre-create directories in the dev space root
 - Repos can optionally define additional remotes via a `remotes` array
-- Each repo entry also supports a `folder` field to control where it is cloned relative to the dev space root
+- Each repo entry also supports a `folder` (or `defaultFolder`) field to control where it is cloned relative to the dev space root
 
 ## Output & Logging
 

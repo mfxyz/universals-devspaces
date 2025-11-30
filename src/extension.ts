@@ -56,7 +56,7 @@ async function ensureStacksRepoUrl(
 }
 
 function getRepoFolderName(repo: StackRepo): string {
-  return repo.folder?.trim() || repo.name;
+  return repo.folder?.trim() || repo.defaultFolder?.trim() || repo.name;
 }
 
 async function getStacksRootFromRepo(

@@ -1,3 +1,5 @@
+import * as fs from "fs";
+import * as path from "path";
 import { spawn } from "child_process";
 import { SpacesLogger } from "./SpacesLogger";
 import { StackRepo } from "../types/StackRepo";
@@ -23,10 +25,7 @@ export class GitCloner {
     );
   }
 
-  private async configureAdditionalRemotes(
-    repo: StackRepo,
-    targetDir: string
-  ) {
+  async configureAdditionalRemotes(repo: StackRepo, targetDir: string) {
     const remotes = repo.remotes?.filter(
       (remote) => remote.name?.trim() && remote.url?.trim()
     );
@@ -35,11 +34,20 @@ export class GitCloner {
       return;
     }
 
+    const repoRoot = path.resolve(targetDir);
+    const gitDir = path.join(repoRoot, ".git");
+    if (!fs.existsSync(gitDir)) {
+      this.logger.log(
+        `Skipping additional remotes for ${repo.name}: not a git repo at ${repoRoot}`
+      );
+      return;
+    }
+
     for (const remote of remotes) {
       try {
         await this.runGitCommand(
           ["remote", "add", remote.name, remote.url],
-          targetDir,
+          repoRoot,
           `git remote add ${remote.name} ${remote.url}`,
           repo.name
         );

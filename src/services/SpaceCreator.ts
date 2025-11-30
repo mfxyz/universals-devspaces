@@ -8,7 +8,7 @@ import { StackRepo } from "../types/StackRepo";
 import { StackDef } from "../types/StackDef";
 
 const getRepoFolderName = (repo: StackRepo): string =>
-  repo.folder?.trim() || repo.name;
+  repo.folder?.trim() || repo.defaultFolder?.trim() || repo.name;
 
 export class SpaceCreator {
   constructor(
@@ -42,6 +42,7 @@ export class SpaceCreator {
 
       if (fs.existsSync(target)) {
         this.logger.log(`Skipping ${repo.name}, already exists at ${target}`);
+        await this.gitCloner.configureAdditionalRemotes(repo, target);
         continue;
       }
 
