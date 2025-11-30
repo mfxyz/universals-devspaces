@@ -9,7 +9,6 @@ pnpm-debug.log*
 .vscode-test/
 .vscode-insiders/
 .history/
-*.code-workspace
 .DS_Store
 Thumbs.db
 desktop.ini
