@@ -12,6 +12,7 @@ export type PendingStackDialogState = {
   workspacePath: string;
   stackName: string;
   repos: string[];
+  stackDefUrl?: string;
 };
 
 export class WorkspaceBuilder {
@@ -122,6 +123,7 @@ export class WorkspaceBuilder {
       workspacePath,
       stackName: stack.name,
       repos: stack.repos.map((r) => r.name).filter(Boolean),
+      stackDefUrl: stack.url,
     } satisfies PendingStackDialogState);
 
     await this.context.globalState.update("devspacesFocusExplorerOnOpen", true);

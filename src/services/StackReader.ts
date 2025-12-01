@@ -27,6 +27,7 @@ export class StackReader {
         const content = await fsp.readFile(full, "utf8");
         const stack = JSON.parse(content) as StackDef;
         if (stack.name && Array.isArray(stack.repos)) {
+          stack.path = path.relative(stacksRoot, full).replace(/\\/g, "/");
           stacks.push(stack);
           this.logger.log(`Loaded Stack: ${stack.name} from ${full}`);
         } else {

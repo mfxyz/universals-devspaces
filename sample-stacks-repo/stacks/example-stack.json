@@ -6,6 +6,7 @@
   "defaultFolder": "example-dev",
   "rootRepoIndex": 0,
   "extensionsMode": "prompt",
+  "permitCustomFolder": false,
   "extensions": ["bierner.markdown-preview-github-styles"],
   "repos": [
     {

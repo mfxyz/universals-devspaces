@@ -1,6 +1,8 @@
 import { StackRepo } from "./StackRepo";
 
 export interface StackDef {
+  url?: string;
+  path?: string;
   name: string;
   description?: string;
   platform?: string;
@@ -10,4 +12,5 @@ export interface StackDef {
   repos: StackRepo[];
   extensions?: string[];
   extensionsMode?: "auto" | "prompt" | "none";
+  permitCustomFolder?: boolean;
 }

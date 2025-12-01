@@ -95,19 +95,22 @@ async function showPendingStackDialog(
   }
 
   const detailLines = [
-    `Stack: ${pending.stackName}`,
+    `StackDef: ${pending.stackDefUrl}`,
     pending.repos?.length ? `Repos: ${pending.repos.join(", ")}` : undefined,
-    `Workspace file: ${pending.workspacePath}`,
+    `Workspace: ${pending.workspacePath}`,
     ` `,
     `README.md has been opened to help get you started.`,
   ]
     .filter(Boolean)
     .join("\n");
 
-  await vscode.window.showInformationMessage(`Your Workspace is Ready!`, {
-    modal: true,
-    detail: detailLines,
-  });
+  await vscode.window.showInformationMessage(
+    `DevSpaces: Your ${pending.stackName} Workspace is Ready!`,
+    {
+      modal: true,
+      detail: detailLines,
+    }
+  );
   logger.log("DevSpace ready dialog dismissed.");
 }
 

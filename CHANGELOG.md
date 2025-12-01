@@ -4,13 +4,13 @@ To request a feature or report a bug, visit the [GitHub Issues page](https://git
 
 ## 0.0.4 2025.12.01
 
-- Create additional remotes per-repo
+- Create additional git remotes per-repo
 - Auto-run post-clone setup tasks/ commands per-repo
 - Auto-install extensions from root or per-repo
 - Control prompting for setup and extension installs per-repo
 - Optionally show Stack details once complete
 - Prompt to keep or overwrite existing `.code-workspace` files
-- Specify a folder per-repo in Stack Def
+- Specify a folder per-repo in Stack Def, enable/ disable custom root folder via `permitCustomFolder`
 - Updated sample Stacks repo and logging documentation
 - Significant refactor of command registration and service construction
 

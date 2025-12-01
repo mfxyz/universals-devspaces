@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import * as path from "path";
 import { getStacksRootFromRepo } from "../utils/stackHelpers";
 import { CommandDeps } from "../types/CommandDeps";
 import { StackDef } from "../types/StackDef";
@@ -32,6 +33,23 @@ export function registerCreateDevSpace(
         }
 
         const stacks = await stackReader.readStacks(stacksRoot);
+        const stacksRepoUrl = (
+          config.get<string>("stacksRepoUrl") || ""
+        ).trim();
+        const stacksRepoRef =
+          (config.get<string>("stacksRepoRef") || "main").trim() || "main";
+        const stacksRepoPath =
+          (config.get<string>("stacksRepoPath") || "stacks").trim() || "stacks";
+
+        for (const stack of stacks) {
+          if (stack.path && stacksRepoUrl) {
+            const base = stacksRepoUrl.replace(/\.git$/, "");
+            const defPathInRepo = [stacksRepoPath, stack.path]
+              .filter(Boolean)
+              .join("/");
+            stack.url = `${base}/blob/${stacksRepoRef}/${defPathInRepo}`;
+          }
+        }
         if (stacks.length === 0) {
           const msg =
             "No Stack definitions found in the Stacks repository (expected one or more JSON files).";
@@ -63,15 +81,25 @@ export function registerCreateDevSpace(
             ? stack.defaultFolder.trim()
             : `${stack.name}-dev`;
 
-        const spaceName = await vscode.window.showInputBox({
-          value: suggestedName,
-          placeHolder: suggestedName,
-          prompt: "Name for this Workspace (folder and workspace name)",
-        });
+        let spaceName = suggestedName;
 
-        if (!spaceName) {
-          logger.log("User cancelled Workspace name input.");
-          return;
+        if (stack.permitCustomFolder) {
+          const userInput = await vscode.window.showInputBox({
+            value: suggestedName,
+            placeHolder: suggestedName,
+            prompt: "Name for this Workspace (folder and workspace name)",
+          });
+
+          if (!userInput) {
+            logger.log("User cancelled Workspace name input.");
+            return;
+          }
+
+          spaceName = userInput;
+        } else {
+          logger.log(
+            `Using default workspace folder name from Stack (no prompt): ${spaceName}`
+          );
         }
 
         let rootDir = configDefaultRoot;
