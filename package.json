@@ -42,6 +42,7 @@
   "main": "./dist/extension.js",
   "license": "CCL-1.0",
   "activationEvents": [
+    "onStartupFinished",
     "onCommand:universalsDevSpaces.createDevSpace",
     "onCommand:universalsDevSpaces.refreshStacks",
     "onCommand:universalsDevSpaces.switchStacksBranch"

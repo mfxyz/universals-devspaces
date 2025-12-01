@@ -2,9 +2,11 @@
 
 # UNIVERSALS.DevSpaces
 
-A VS Code extension that removes friction when assembling x-team multi-repo dev environments.
+A VS Code extension that removes friction when assembling multi-repo dev environments.
 
-It provides a predictable, repeatable way to open and work on complex **Stacks**,
+## Overview
+
+DevSpaces provides teams a predictable, repeatable way to open and work on complex **Stacks**,
 checking them out into a **DevSpace** and getting them setup without manual setup or guesswork.
 
 It's not perfect, but we tried git submodules, monorepos, and custom scripts; they all hurt more.

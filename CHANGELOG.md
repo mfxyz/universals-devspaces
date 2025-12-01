@@ -8,6 +8,7 @@ To request a feature or report a bug, visit the [GitHub Issues page](https://git
 - Auto-run post-clone setup tasks/ commands per-repo
 - Auto-install extensions from root or per-repo
 - Control prompting for setup and extension installs per-rep
+- Optionally show stack details once complete
 - Prompt to keep or overwrite existing `.code-workspace` files
 - Specify a folder per-repo in stack def
 - Updated sample stacks repo and logging documentation

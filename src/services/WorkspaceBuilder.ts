@@ -6,6 +6,14 @@ import { SpacesLogger } from "./SpacesLogger";
 import { StackDef } from "../types/StackDef";
 import { getRepoFolderName } from "../utils/repoPaths";
 
+export const PENDING_DIALOG_STATE_KEY = "devspacesPendingStackDialog";
+
+export type PendingStackDialogState = {
+  workspacePath: string;
+  stackName: string;
+  repos: string[];
+};
+
 export class WorkspaceBuilder {
   constructor(
     private readonly logger: SpacesLogger,
@@ -75,7 +83,7 @@ export class WorkspaceBuilder {
         this.logger.log(
           `Workspace file kept (existing): ${workspacePath}; skipping regeneration.`
         );
-        await this.promptToOpenWorkspace(workspacePath, stack.name);
+        await this.promptToOpenWorkspace(workspacePath, stack);
         return;
       }
 
@@ -89,16 +97,16 @@ export class WorkspaceBuilder {
     );
 
     this.logger.log(`Workspace file written: ${workspacePath}`);
-    await this.promptToOpenWorkspace(workspacePath, stack.name);
+    await this.promptToOpenWorkspace(workspacePath, stack);
   }
 
   private async promptToOpenWorkspace(
     workspacePath: string,
-    stackName: string
+    stack: StackDef
   ) {
     const uri = vscode.Uri.file(workspacePath);
     const choice = await vscode.window.showInformationMessage(
-      `Open the DevSpace for Stack '${stackName}'?`,
+      `Open the DevSpace for Stack '${stack.name}'?`,
       { modal: false },
       { title: "Open in Current Window" },
       { title: "Open in New Window" }
@@ -106,8 +114,15 @@ export class WorkspaceBuilder {
 
     if (!choice) {
       this.logger.log("User chose not to open the workspace automatically.");
+      await this.context.globalState.update(PENDING_DIALOG_STATE_KEY, undefined);
       return;
     }
+
+    await this.context.globalState.update(PENDING_DIALOG_STATE_KEY, {
+      workspacePath,
+      stackName: stack.name,
+      repos: stack.repos.map((r) => r.name).filter(Boolean),
+    } satisfies PendingStackDialogState);
 
     await this.context.globalState.update("devspacesFocusExplorerOnOpen", true);
 
