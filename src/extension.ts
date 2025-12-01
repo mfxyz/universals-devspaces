@@ -34,7 +34,7 @@ export function activate(context: vscode.ExtensionContext) {
   const logger = services.logger;
   logger.log("DevSpaces extension activated.");
   void focusExplorerIfRequested(context);
-  void showPendingStackDialog(context, logger);
+  startPendingDialogWatcher(context, logger);
 
   const createDevSpace = registerCreateDevSpace(context, services);
   const refreshStacks = registerRefreshStacks(context, services);
@@ -62,11 +62,11 @@ async function showPendingStackDialog(
   );
   const workspaceFile = vscode.workspace.workspaceFile?.fsPath;
 
-  if (!pending) {
+  if (!pending || !workspaceFile) {
     return;
   }
 
-  if (!workspaceFile || !pathsEqual(pending.workspacePath, workspaceFile)) {
+  if (!pathsEqual(pending.workspacePath, workspaceFile)) {
     logger.log(
       "Pending DevSpace dialog found, waiting for matching workspace to open."
     );
@@ -87,9 +87,8 @@ async function showPendingStackDialog(
     `Stack: ${pending.stackName}`,
     pending.repos?.length ? `Repos: ${pending.repos.join(", ")}` : undefined,
     `Workspace file: ${pending.workspacePath}`,
-    ``,
-    `We've opened README.md to help get started.`,
-    `You can view more details in the DevSpaces output channel.`,
+    ` `,
+    `README.md has been opened to help get you started.`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -110,6 +109,32 @@ export function deactivate() {
 
 function pathsEqual(a: string, b: string) {
   return path.normalize(a).toLowerCase() === path.normalize(b).toLowerCase();
+}
+
+function startPendingDialogWatcher(
+  context: vscode.ExtensionContext,
+  logger: SpacesLogger
+) {
+  let attempts = 0;
+  const maxAttempts = 10;
+  const intervalMs = 700;
+
+  const tryShow = () => void showPendingStackDialog(context, logger);
+
+  tryShow();
+
+  const timer = setInterval(() => {
+    attempts += 1;
+    tryShow();
+    if (attempts >= maxAttempts) {
+      clearInterval(timer);
+    }
+  }, intervalMs);
+
+  context.subscriptions.push(
+    new vscode.Disposable(() => clearInterval(timer)),
+    vscode.workspace.onDidChangeWorkspaceFolders(tryShow)
+  );
 }
 
 async function findReadmeForWorkspace(

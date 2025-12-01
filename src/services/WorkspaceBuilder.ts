@@ -108,8 +108,8 @@ export class WorkspaceBuilder {
     const choice = await vscode.window.showInformationMessage(
       `Open the DevSpace for Stack '${stack.name}'?`,
       { modal: false },
-      { title: "Open in Current Window" },
-      { title: "Open in New Window" }
+      { title: "Open in New Window" },
+      { title: "Open in Current Window" }
     );
 
     if (!choice) {
