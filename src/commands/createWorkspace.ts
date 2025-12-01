@@ -47,7 +47,7 @@ export function registerCreateDevSpace(
             stack: s,
           })),
           {
-            placeHolder: "Select a Stack to create a DevSpace for",
+            placeHolder: "Select a Stack to create a Workspace for",
           }
         );
 
@@ -66,11 +66,11 @@ export function registerCreateDevSpace(
         const spaceName = await vscode.window.showInputBox({
           value: suggestedName,
           placeHolder: suggestedName,
-          prompt: "Name for this DevSpace (folder and workspace name)",
+          prompt: "Name for this Workspace (folder and workspace name)",
         });
 
         if (!spaceName) {
-          logger.log("User cancelled DevSpace name input.");
+          logger.log("User cancelled Workspace name input.");
           return;
         }
 
@@ -80,7 +80,7 @@ export function registerCreateDevSpace(
             canSelectFolders: true,
             canSelectFiles: false,
             canSelectMany: false,
-            openLabel: "Select root folder for the DevSpace",
+            openLabel: "Select root folder for the Workspace",
           });
 
           if (!folderPick || folderPick.length === 0) {

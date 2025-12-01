@@ -32,14 +32,14 @@ export class SpaceCreator {
   async createDevSpace(stack: StackDef, spaceName: string, root: string) {
     this.logger.log("");
     this.logger.log("==========================================");
-    this.logger.log(`Creating DevSpace: ${spaceName}`);
+    this.logger.log(`Creating Workspace: ${spaceName}`);
     this.logger.log(`Root:  ${root}`);
     this.logger.log(`Stack: ${stack.name}`);
     this.logger.log("==========================================");
 
     const spaceRoot = path.join(root, spaceName);
     await fsp.mkdir(spaceRoot, { recursive: true });
-    this.logger.log(`Created DevSpace folder: ${spaceRoot}`);
+    this.logger.log(`Created Workspace folder: ${spaceRoot}`);
 
     await this.repoManager.cloneRepos(stack.repos, spaceRoot);
     await this.folderScaffolder.ensureFolders(spaceRoot, stack, spaceName);

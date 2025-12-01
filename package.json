@@ -43,7 +43,7 @@
   "license": "CCL-1.0",
   "activationEvents": [
     "onStartupFinished",
-    "onCommand:universalsDevSpaces.createDevSpace",
+    "onCommand:universalsDevSpaces.createWorkspace",
     "onCommand:universalsDevSpaces.refreshStacks",
     "onCommand:universalsDevSpaces.switchStacksBranch"
   ],
@@ -51,7 +51,7 @@
     "commands": [
       {
         "command": "universalsDevSpaces.createDevSpace",
-        "title": "UNIVERSALS.DevSpaces: Create Space from Stack"
+        "title": "UNIVERSALS.DevSpaces: Create Workspace from Stack"
       },
       {
         "command": "universalsDevSpaces.refreshStacks",

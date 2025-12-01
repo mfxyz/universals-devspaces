@@ -7,7 +7,7 @@ import { SpacesLogger } from "./services/SpacesLogger";
 import { StackReader } from "./services/StackReader";
 import { StackRefresher } from "./services/StackRefresher";
 import { CommandDeps } from "./types/CommandDeps";
-import { registerCreateDevSpace } from "./commands/createDevSpace";
+import { registerCreateDevSpace } from "./commands/createWorkspace";
 import { registerRefreshStacks } from "./commands/refreshStacks";
 import { registerSwitchStacksBranch } from "./commands/switchStacksBranch";
 import { GitRunner } from "./services/GitRunner";
@@ -62,20 +62,31 @@ async function showPendingStackDialog(
   );
   const workspaceFile = vscode.workspace.workspaceFile?.fsPath;
 
-  if (!pending || !workspaceFile) {
+  if (!pending) {
     return;
   }
 
-  if (!pathsEqual(pending.workspacePath, workspaceFile)) {
+  const matched =
+    workspaceFile && pathsEqual(pending.workspacePath, workspaceFile);
+
+  if (!workspaceFile) {
     logger.log(
-      "Pending DevSpace dialog found, waiting for matching workspace to open."
+      "Pending DevSpace dialog found but workspace not ready; waiting for workspace."
+    );
+    return;
+  }
+
+  if (!matched) {
+    logger.log(
+      `Pending DevSpace dialog found, waiting for matching workspace (${pending.workspacePath}). Current: ${workspaceFile}`
     );
     return;
   }
 
   await context.globalState.update(PENDING_DIALOG_STATE_KEY, undefined);
 
-  const readmeUri = await findReadmeForWorkspace(workspaceFile, logger);
+  const workspacePathToUse = workspaceFile || pending.workspacePath;
+  const readmeUri = await findReadmeForWorkspace(workspacePathToUse, logger);
   if (readmeUri) {
     logger.log(`Opening README preview: ${readmeUri.fsPath}`);
     await vscode.commands.executeCommand("markdown.showPreview", readmeUri);
@@ -93,7 +104,7 @@ async function showPendingStackDialog(
     .filter(Boolean)
     .join("\n");
 
-  await vscode.window.showInformationMessage(`Your DevSpace is Ready!`, {
+  await vscode.window.showInformationMessage(`Your Workspace is Ready!`, {
     modal: true,
     detail: detailLines,
   });
@@ -115,24 +126,13 @@ function startPendingDialogWatcher(
   context: vscode.ExtensionContext,
   logger: SpacesLogger
 ) {
-  let attempts = 0;
-  const maxAttempts = 10;
-  const intervalMs = 700;
-
   const tryShow = () => void showPendingStackDialog(context, logger);
 
+  // Initial attempt on activation
   tryShow();
 
-  const timer = setInterval(() => {
-    attempts += 1;
-    tryShow();
-    if (attempts >= maxAttempts) {
-      clearInterval(timer);
-    }
-  }, intervalMs);
-
+  // Retry once when workspace folders change (e.g., soon after window load)
   context.subscriptions.push(
-    new vscode.Disposable(() => clearInterval(timer)),
     vscode.workspace.onDidChangeWorkspaceFolders(tryShow)
   );
 }

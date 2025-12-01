@@ -1,4 +1,4 @@
-> UNIVERSALS.DevSpaces is in preview - git it a try, your biggest is us changing the Stack Def, feedback welcome!
+> UNIVERSALS.DevSpaces is in preview - feedback welcome!
 
 # UNIVERSALS.DevSpaces
 
@@ -7,19 +7,19 @@ A VS Code extension that removes friction when assembling multi-repo dev environ
 ## Overview
 
 DevSpaces provides teams a predictable, repeatable way to open and work on complex **Stacks**,
-checking them out into a **DevSpace** and getting them setup without manual setup or guesswork.
+checking them out into a **Workspace** and getting them setup without manual steps or guesswork.
 
 It's not perfect, but we tried git submodules, monorepos, and custom scripts; they all hurt more.
 
 ## Features
 
 - Fetch Stack definitions from a git repo
-- Choose a Stack to create a DevSpace from, inc. a name and root folder
-- Clone all repos for that Stack as siblings inside the DevSpace
-- Open the workspace in the current or new window
+- Choose a Stack to create a Workspace from, inc. a name and root folder
+- Clone all repos for that Stack as siblings inside the Workspace
+- Open the Workspace in the current or new window
 - Install extensions `auto | prompt | none` from the root repo's `.vscode/extensions.json`
-- Run post-clone commands (inc those in `tasks.json`), e.g. `bun | npm install`
-- Bundle known remotes with each repo in the stack definition
+- Run post-clone commands (inc those in `tasks.json`), e.g. `bun install`
+- Bundle known remotes with each repo in the Stack Def
 - Refresh from the Stacks repo on demand
 
 ## Setup
@@ -27,9 +27,9 @@ It's not perfect, but we tried git submodules, monorepos, and custom scripts; th
 If your team is already using DevSpaces:
 
 1. Install [UNIVERSALS.DevSpaces](https://marketplace.visualstudio.com/items?itemName=metafury.universals-devspaces) from the VS Code Marketplace
-2. Press `F1` to open the command palette, then `UNIVERSALS.DevSpaces: Create Space from Stack`
+2. Press `F1` to open the command palette, then `UNIVERSALS.DevSpaces: Create Workspace from Stack`
 3. Provide your Stacks git URL when prompted (you'll need to ask your team for this if you don't have it)
-4. Choose a Stack, name your DevSpace, and pick a root folder to create in
+4. Choose a Stack, name your Workspace, and pick a root folder to create in
 5. Wait for the repos to clone [See Logging](#logging), and you'll be prompted to open the new workspace
 6. Dev happy!
 
@@ -43,15 +43,15 @@ If you're the first in your team to use DevSpaces, you'll also need to create a 
 
 ### Stack Defs
 
-A Stack Definition is a `json` file in your Stacks repo that describes a set of git repos to clone for a given DevSpace.
-Each corresponds to one Stack and will be displayed in the Stack Picker when creating a new DevSpace.
+A Stack Definition is a `json` file in your Stacks repo that describes a set of git repos to clone for a given Workspace.
+Each corresponds to one Stack and will be displayed in the Stack Picker when creating a new Workspace.
 
-- A Stack can include an optional `folders` array to pre-create directories in the dev space root
+- A Stack can include an optional `folders` array to pre-create directories in the Workspace root
 - Stacks include _N_ repos, each with a `name` and `url` field which can
   - define additional remotes via `remotes` array
-  - specify a `folder` to control where it's cloned relative to DevSpace root
+  - specify a `folder` to control where it's cloned relative to Workspace root
   - run `setupTask` (matching a VS Code task label in `.vscode/tasks.json`) or `setupCommand` (string or array) to auto-run post-clone
-  - control setup prompting with `setupMode: "prompt" | "auto" | "none"` (legacy `promptForSetup` still supported)
+  - control setup prompting with `setupMode: "prompt" | "auto" | "none"`
   - declare `extensions` and control install prompting via `extensionsMode: "prompt" | "auto" | "none"` (host repo's `.vscode/extensions.json` also honored if present)
 
 ## Logging
@@ -65,7 +65,7 @@ Errors during clone/ configuration are shown there in detail. DevSpaces also sur
 
 Within the `UNIVERSALS.DevSpaces` extension via the command palette (`F1`) you can also `Refresh Stacks from Repo`, and `Switch Stacks Branch`.
 
-Commands manipulate configuration items; `universalsDevSpaces`, `stacksRepoUrl`, `stacksRepoRef`, `stacksRepoPath`, and `defaultRoot`.
+Commands manipulate configuration items `universalsDevSpaces`, `stacksRepoUrl`, `stacksRepoRef`, `stacksRepoPath`, and `defaultRoot`.
 
 ## Known Issues
 
@@ -74,7 +74,7 @@ Commands manipulate configuration items; `universalsDevSpaces`, `stacksRepoUrl`,
 
 ## Development
 
-[UNIVERSALS.DevSpaces source is on git](https://github.com/mfxyz/universals-devspaces) PRs welcome.
+[UNIVERSALS.DevSpaces source is on git](https://github.com/mfxyz/universals-devspaces), PRs welcome.
 The solution is built using [Bun](https://bun.sh/), to set up a dev environment:
 
 ```bash

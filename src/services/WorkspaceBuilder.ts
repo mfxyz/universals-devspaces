@@ -100,13 +100,10 @@ export class WorkspaceBuilder {
     await this.promptToOpenWorkspace(workspacePath, stack);
   }
 
-  private async promptToOpenWorkspace(
-    workspacePath: string,
-    stack: StackDef
-  ) {
+  private async promptToOpenWorkspace(workspacePath: string, stack: StackDef) {
     const uri = vscode.Uri.file(workspacePath);
     const choice = await vscode.window.showInformationMessage(
-      `Open the DevSpace for Stack '${stack.name}'?`,
+      `Open the Workspace for Stack '${stack.name}'?`,
       { modal: false },
       { title: "Open in New Window" },
       { title: "Open in Current Window" }
@@ -114,7 +111,10 @@ export class WorkspaceBuilder {
 
     if (!choice) {
       this.logger.log("User chose not to open the workspace automatically.");
-      await this.context.globalState.update(PENDING_DIALOG_STATE_KEY, undefined);
+      await this.context.globalState.update(
+        PENDING_DIALOG_STATE_KEY,
+        undefined
+      );
       return;
     }
 
@@ -128,7 +128,7 @@ export class WorkspaceBuilder {
 
     const forceNewWindow = choice.title === "Open in New Window";
     this.logger.log(
-      `Opening workspace (${
+      `Opening Workspace (${
         forceNewWindow ? "new window" : "current window"
       })...`
     );
